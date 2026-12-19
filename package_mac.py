@@ -1,5 +1,6 @@
 """Archive the existing public Mac build locally. No build, launch or upload."""
 from hashlib import sha256
+import os
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -29,13 +30,32 @@ def package(root=ROOT):
             raise ValueError("Incomplete Mac app. Check the build and its local signature first.")
 
     target.parent.mkdir(exist_ok=True)
-    # Keep the bundle root, signature resources and Unix executable permissions.
-    with ZipFile(target, "x", compression=ZIP_DEFLATED, compresslevel=9) as archive:
-        for path in files:
-            archive.write(path, path.relative_to(app.parent).as_posix())
-    digest = sha256(target.read_bytes()).hexdigest()
-    with sidecar.open("x", encoding="ascii", newline="\n") as out:
-        out.write(digest + "  " + target.name + "\n")
+    # Record ownership only after each exclusive open succeeds. If the second
+    # file fails, the ZIP alone would prevent an immediate retry.
+    created = []
+    try:
+        with target.open("x+b") as data:
+            created.append((target, os.fstat(data.fileno())))
+            with ZipFile(data, "w", compression=ZIP_DEFLATED, compresslevel=9) as archive:
+                for path in files:
+                    archive.write(path, path.relative_to(app.parent).as_posix())
+            data.seek(0)
+            digest = sha256(data.read()).hexdigest()
+        with sidecar.open("x", encoding="ascii", newline="\n") as out:
+            created.append((sidecar, os.fstat(out.fileno())))
+            out.write(digest + "  " + target.name + "\n")
+    except BaseException as error:
+        for path, original in reversed(created):
+            try:
+                # A different file may have taken this name during the write.
+                if os.path.samestat(path.lstat(), original):
+                    path.unlink()
+            except FileNotFoundError:
+                pass
+            except OSError as cleanup_error:
+                if hasattr(error, "add_note"):
+                    error.add_note(f"Could not remove partial {path.name}: {cleanup_error}")
+        raise
     return target, sidecar
 
 

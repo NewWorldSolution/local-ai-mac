@@ -27,21 +27,26 @@ class Discovery(unittest.TestCase):
         self.assertEqual(worker.MODELS['4'][0],'Example')
         worker.optional_engines({})
         self.assertIsNone(worker.STRATA_PROFILE)
-    def test_mac_package(self):
-        import hashlib, os, package_mac
-        from zipfile import ZipFile
-        root=Path(tempfile.mkdtemp()).resolve()
+    def make_mac_fixture(self,root):
         bundle=root/'build'/'Local AI Mac.app'
         contents=bundle/'Contents'
-        with self.assertRaises(ValueError):
-            package_mac.package(root)
         for part in ('Info.plist','MacOS/LocalAI','_CodeSignature/CodeResources','Resources/fiction.txt'):
             path=contents/part
             path.parent.mkdir(parents=True,exist_ok=True)
             path.write_bytes(b'fictional fixture')
         (root/'build'/'outside.txt').write_text('must stay outside')
+        (contents/'MacOS'/'LocalAI').chmod(0o755)
+        return bundle
+
+    def test_mac_package(self):
+        import hashlib, os, package_mac
+        from zipfile import ZipFile
+        root=Path(tempfile.mkdtemp()).resolve()
+        with self.assertRaises(ValueError):
+            package_mac.package(root)
+        bundle=self.make_mac_fixture(root)
+        contents=bundle/'Contents'
         executable=contents/'MacOS'/'LocalAI'
-        executable.chmod(0o755)
         archive,checksum=package_mac.package(root)
         self.assertEqual(archive,root/'dist'/package_mac.MAC_PACKAGE)
         self.assertEqual(checksum.name,package_mac.MAC_PACKAGE+'.sha256')
@@ -60,6 +65,80 @@ class Discovery(unittest.TestCase):
             package_mac.package(root)
         self.assertEqual(archive.read_bytes(),data)
         self.assertEqual(checksum.read_text(),expected)
+
+    def test_package_failure_then_retry(self):
+        import hashlib,package_mac
+        from zipfile import ZipFile
+        real_open=Path.open
+        real_write=ZipFile.write
+        for stage in ('zip','checksum'):
+            with self.subTest(stage=stage):
+                root=Path(tempfile.mkdtemp()).resolve()
+                self.make_mac_fixture(root)
+                archive=root/'dist'/package_mac.MAC_PACKAGE
+                checksum=archive.with_suffix('.zip.sha256')
+                archive.parent.mkdir()
+                unrelated=archive.parent/'existing.txt'
+                unrelated.write_text('fictional original')
+                failure=OSError('fictional '+stage+' write failed')
+                def broken_zip(z,*args,**kwargs):
+                    real_write(z,*args,**kwargs)
+                    raise failure
+                def broken_checksum(path,*args,**kwargs):
+                    stream=real_open(path,*args,**kwargs)
+                    if path==checksum:
+                        write=stream.write
+                        def partial(line):
+                            write(line[:8])
+                            raise failure
+                        stream.write=partial
+                    return stream
+                fault=patch.object(ZipFile,'write',broken_zip) if stage=='zip' else patch.object(Path,'open',broken_checksum)
+                with fault,self.assertRaises(OSError) as caught:
+                    package_mac.package(root)
+                self.assertIs(caught.exception,failure)
+                self.assertEqual(list(archive.parent.iterdir()),[unrelated])
+                self.assertEqual(unrelated.read_text(),'fictional original')
+                self.assertEqual(package_mac.package(root),(archive,checksum))
+                with ZipFile(archive) as z:
+                    self.assertIsNone(z.testzip())
+                self.assertEqual(checksum.read_text(),hashlib.sha256(archive.read_bytes()).hexdigest()+'  '+archive.name+'\n')
+
+    def test_package_preserves_racing_checksum(self):
+        import package_mac
+        root=Path(tempfile.mkdtemp()).resolve()
+        self.make_mac_fixture(root)
+        archive=root/'dist'/package_mac.MAC_PACKAGE
+        checksum=archive.with_suffix('.zip.sha256')
+        real_open=Path.open
+        def intervening_writer(path,*args,**kwargs):
+            if path==checksum:
+                with real_open(path,'x') as out:
+                    out.write('other writer')
+            return real_open(path,*args,**kwargs)
+        with patch.object(Path,'open',intervening_writer),self.assertRaises(FileExistsError):
+            package_mac.package(root)
+        self.assertFalse(archive.exists())
+        self.assertEqual(checksum.read_text(),'other writer')
+
+    def test_package_preserves_replacement_at_same_path(self):
+        import package_mac
+        root=Path(tempfile.mkdtemp()).resolve()
+        self.make_mac_fixture(root)
+        archive=root/'dist'/package_mac.MAC_PACKAGE
+        checksum=archive.with_suffix('.zip.sha256')
+        real_open=Path.open
+        def replaced_before_checksum(path,*args,**kwargs):
+            if path==checksum:
+                archive.rename(archive.with_suffix('.moved'))
+                with real_open(archive,'xb') as other:
+                    other.write(b'other writer')
+                raise OSError('fictional checksum failure')
+            return real_open(path,*args,**kwargs)
+        with patch.object(Path,'open',replaced_before_checksum),self.assertRaisesRegex(OSError,'fictional checksum failure'):
+            package_mac.package(root)
+        self.assertEqual(archive.read_bytes(),b'other writer')
+        self.assertFalse(checksum.exists())
 
     def test_public_limits(self):
         import plistlib
