@@ -35,7 +35,7 @@ Ask two models the same question, check the passages behind an answer and keep t
 | Interface | Native macOS window | Local browser tab and Python launcher |
 | Models | Ollama plus optional experimental engines | Local Ollama chat models |
 | Read-only sources | File and folder picker, path entry and drag and drop | Browser file and folder picker, drag individual files |
-| Documents | Text, code, Markdown, CSV, Office formats and selectable PDF text with Poppler | UTF-8 text, code, Markdown, CSV, TSV and structured text |
+| Documents | Text, code, Markdown, CSV, TSV, DOC, DOCX, RTF, XLSX and selectable PDF text with Poppler | UTF-8 text, code, Markdown, CSV, TSV and structured text |
 | Export | Markdown, PDF and Word | Markdown download |
 
 ## What stays on your device
@@ -59,3 +59,7 @@ If reporting a problem, include the platform, app version and a small fictional 
 [mac]: https://github.com/NewWorldSolution/local-ai-mac/releases/download/v1.8.0-preview.1/Local-AI-Mac-1.8-preview.zip
 [desktop]: https://github.com/NewWorldSolution/local-ai-mac/releases/download/v1.8.0-preview.2/Local-AI-Desk-Windows-Linux-preview.zip
 [release]: https://github.com/NewWorldSolution/local-ai-mac/releases/tag/v1.8.0-preview.2
+
+## License
+
+The project code uses the [MIT License](LICENSE) under NewWorldSolution. Separate models, runtimes and tools retain their own licenses.

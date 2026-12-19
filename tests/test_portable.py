@@ -40,3 +40,9 @@ class Portable(unittest.TestCase):
                 self.assertEqual(server.request(req)['kind'],'workspaceError')
                 self.assertEqual(server.request(dict(req,removal=True,projectID='fiction'))['rev'],2)
                 self.assertEqual(statements.count('VACUUM'),2)
+    def test_release_docs(self):
+        from portable import package
+        self.assertIn('LICENSE',package.FILES)
+        self.assertIn('2026 NewWorldSolution',(package.ROOT/'LICENSE').read_text())
+        for file,name in [('MAC.md','Gatekeeper'),('PORTABLE.md','SmartScreen'),('PORTABLE.md','LocalCache')]:
+            self.assertIn(name,(package.ROOT/'docs'/file).read_text())

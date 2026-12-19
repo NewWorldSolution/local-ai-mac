@@ -14,6 +14,7 @@ xcrun --sdk macosx clang -arch arm64 -arch x86_64 -fobjc-arc -isysroot "$sdk" \
     -mmacosx-version-min=14.0 -O2 -Wall -framework Cocoa -framework WebKit \
     -framework UniformTypeIdentifiers -framework CoreText -framework CoreGraphics \
     LocalAI.m SourceLibrary.m ConversationExport.m -o "$out/Contents/MacOS/LocalAI"
+cp -X ../LICENSE "$out/Contents/Resources/"
 cp -X Info.plist "$out/Contents/"
 cp -X index.html desk.js sources.js workspace.js formatting.js agents.js help.js \
     style.css workspace.css agents.css help.css mark.svg worker.py reader.py Desk.icns "$out/Contents/Resources/"

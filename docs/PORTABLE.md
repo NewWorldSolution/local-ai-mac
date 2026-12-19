@@ -14,6 +14,10 @@ When starting this source build, enter the terminal’s one-time code in the loc
 4. Open **Start Windows.cmd**. Keep the terminal open while you use the tab. If your device blocks scripts, review the package with your administrator.
 5. If the launcher cannot find the correct Python installation, open Terminal in the extracted folder and use `python -I -B -S portable/server.py` with Python 3.10 or later.
 
+### If SmartScreen warns you
+
+Verify the release source and checksum. For an unfamiliar-app warning, **More info** may show the publisher and a **Run anyway** option. Proceed only if you trust this specific file and your device policy allows it. Stop for malware warnings. Leave SmartScreen enabled. See [Microsoft’s reputation guidance](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation).
+
 ## Linux
 
 1. Use a graphical desktop with a current browser. Check `python3 --version` in Terminal and install Python 3.10+ and its SQLite module through your distribution if necessary.
@@ -42,6 +46,7 @@ Search **Library** and pin up to six passages for precise questions. Otherwise t
 - Keep the code private. Anyone who sees it before you use it could open the workspace on this computer. The browser keeps a temporary key in tab storage. Other software under the same account may read local records. Avoid shared accounts. Use one tab. Choose a trusted browser without extensions that read or send page content.
 - Save work before closing or reloading. Closing the tab ends its file access but leaves the local service running. Press **Ctrl+C** in the launcher terminal to stop it. Ollama runs separately.
 - Windows stores local records at `%LOCALAPPDATA%\LocalAIDesk\desk.sqlite3`. Linux uses `$XDG_DATA_HOME/LocalAIDesk/desk.sqlite3` or `~/.local/share/LocalAIDesk/desk.sqlite3` by default. Records are unencrypted. Use a private local account and a local data directory.
+- Microsoft Store Python may redirect writes to `%LOCALAPPDATA%\Packages\PythonSoftwareFoundation.Python.<version>_<id>\LocalCache\Local\LocalAIDesk\desk.sqlite3`. Check the package for the Python version used by the launcher before moving or backing up data. See [Python’s Windows storage notes](https://docs.python.org/3.13/using/windows.html#the-microsoft-store-package).
 - To back up, close the app and stop the launcher first. Copy the entire LocalAIDesk data folder to a secure location. Markdown exports go to your browser’s download destination.
 - The service binds to a random port on 127.0.0.1. It checks the origin and launch key for API requests. The browser only loads packaged interface assets. The app does not control extensions, browser sync, third-party model software or other programs running on the computer.
 

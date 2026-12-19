@@ -7,6 +7,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "Local-AI-Desk-Windows-Linux-preview.zip"
 FILES = {
+    "LICENSE": "LICENSE",
     "Start Here.txt": "portable/Start Here.txt",
     "SETUP.md": "docs/PORTABLE.md",
     "Start Windows.cmd": "Start Windows.cmd",

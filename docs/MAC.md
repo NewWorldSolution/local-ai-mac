@@ -16,6 +16,10 @@ A private macOS assistant for chatting with local models, comparing answers, rea
 6. Open **Settings → This Mac & local models**. Check memory, installed models and the location. Use **Choose folder** only for an existing local Ollama model directory containing both `manifests` and `blobs`. To switch back, choose **Use default**.
 7. Pick a small available model in the header. Start with **Model default** and **8K context**. Try “Give me a three-item packing list for a day trip.” Enable **Remember model, engine, thinking and limits** in Settings if you want to keep your choices.
 
+### When Gatekeeper shows a warning
+
+Check that the archive came from the intended release and compare the published checksum. If you trust this specific preview and macOS only warns about an unidentified developer, try opening it once, then use **System Settings → Privacy & Security → Open Anyway** and confirm. If macOS reports damage or malware, stop. Keep Gatekeeper enabled. You can also build from reviewed source. See [Apple’s guidance](https://support.apple.com/en-us/102445).
+
 Use **Help** or enter `/help` to explore features without starting a model. Try `/help review` for a sample workflow.
 
 ## What you can do
@@ -34,7 +38,7 @@ Use **Help** or enter `/help` to explore features without starting a model. Try 
 - This distribution has its own app identifier and stores settings and saved work under `~/Library/Application Support/Local AI Mac/`. It does not import an existing Local AI installation or sync anything to this repository.
 - Chat saving and draft recovery are optional. Saved chats, projects, agents and notes are plain text in your account. Answers and citation labels may include details from your documents.
 - The document reader uses a separate process with writes and networking denied. Folder access and its in-memory index end when revoked or when the app quits. A custom **model** directory is a separate, persistent device preference.
-- Inference uses a private loopback server and the [Ollama local-only setting](https://docs.ollama.com/faq). The app requests no model downloads. Installing software or fetching weights separately may require the internet.
+- For Ollama inference the app starts a loopback server and uses the [Ollama local-only setting](https://docs.ollama.com/faq). The app requests no model downloads. Installing software or fetching weights separately may require the internet.
 - Markdown imports are editable copies. The app does not execute hooks, scripts or linked files from an import.
 
 ## Troubleshooting
