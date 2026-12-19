@@ -16,3 +16,14 @@ class Discovery(unittest.TestCase):
             self.assertEqual(set(worker.MODELS),{'model:fable:small','model:local.example/library/fable:small'})
         self.assertEqual(worker.local_version({'version':'1.2.3-rc1'}),'1.2.3-rc1')
         with self.assertRaises(RuntimeError):worker.local_version({})
+    def test_optional_paths(self):
+        worker.optional_engines({})
+        self.assertFalse(worker.mag_present())
+        with self.assertRaises(ValueError):
+            worker.optional_engines(dict(enableMagnitude=True,magnitude={'home':'relative'}))
+        with self.assertRaises(ValueError):
+            worker.optional_engines(dict(enableStrata=True))
+        worker.optional_engines(dict(enableStrata=True,strata=dict(resources='/fiction/Resources',profile='/fiction/split.json',tokenizer='/fiction/tokenizer',tag='Example')))
+        self.assertEqual(worker.MODELS['4'][0],'Example')
+        worker.optional_engines({})
+        self.assertIsNone(worker.STRATA_PROFILE)

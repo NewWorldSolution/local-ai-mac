@@ -6,9 +6,35 @@ import subprocess as sp
 import sys, tempfile, threading, time
 
 ROOT=Path.home()/'Library/Application Support/Local AI Mac'
-RES=Path('/Applications/Strata.app/Contents/Resources')
-S=RES/'control/bin/strata'
-LAB=ROOT/'Strata'
+RES=S=STRATA_PROFILE=TOKENIZER=MAG_HOME=MAG=MAG_BIN=None
+
+def device_path(config,key):
+    name=config.get(key)
+    if not isinstance(name,str) or not name or '\0' in name:raise ValueError()
+    path=Path(name).expanduser()
+    if not path.is_absolute():raise ValueError()
+    return path
+
+def optional_engines(cfg):
+    global RES,S,STRATA_PROFILE,TOKENIZER,MAG_HOME,MAG,MAG_BIN
+    RES=S=STRATA_PROFILE=TOKENIZER=MAG_HOME=MAG=MAG_BIN=None
+    if cfg.get('enableStrata') is True:
+        obj=cfg.get('strata')
+        if not isinstance(obj,dict):raise ValueError()
+        tag=obj.get('tag')
+        if not isinstance(tag,str) or not re.fullmatch(r'[A-Za-z0-9._+-]{1,128}',tag):raise ValueError()
+        RES=device_path(obj,'resources')
+        S=RES/'control/bin/strata'
+        STRATA_PROFILE=device_path(obj,'profile')
+        TOKENIZER=device_path(obj,'tokenizer')
+        MODELS['4']=(tag,tag,'Strata')
+    if cfg.get('enableMagnitude') is True:
+        obj=cfg.get('magnitude')
+        if not isinstance(obj,dict):raise ValueError()
+        MAG_HOME=device_path(obj,'home')
+        MAG=MAG_HOME/'bin/magnitude'
+        MAG_BIN=device_path(obj,'inference')
+        if MAG_HOME.resolve() not in MAG_BIN.resolve().parents:raise ValueError()
 
 def executable(*names):
     paths=[Path(name) for name in names]
@@ -50,6 +76,7 @@ def chat_manifest(path,tag):
 def discover():
     global M
     MODELS.clear()
+    optional_engines({})
     MANIFESTS.clear()
     path=ROOT/'Device.json'
     try:
@@ -81,8 +108,11 @@ def discover():
             MANIFESTS[i]=path
     except OSError:
         return 'Could not read the local Ollama model directory. Check Settings.'
-    if cfg.get('enableStrata') is True:
-        MODELS['4']=('Qwen 3.8 125B','Qwen3.8-Flash-Next-Q2_0','Strata')
+    try:optional_engines(cfg)
+    except (ValueError,TypeError,OSError,RuntimeError):
+        optional_engines({})
+        MODELS.pop('4',None)
+        return 'Check optional engine settings in Device.json. Use absolute local paths.'
     if not MODELS:
         return 'No local models found. Open Settings for device setup, then refresh.'
     if not O.is_file() and all(ollama(i) for i in MODELS):
@@ -149,8 +179,8 @@ def available():
 
 def package(i):
     if i=='4':
-        config=LAB/'strata-8k.json'
-        if not (S.is_file() and config.is_file() and (LAB/'pack-q2/tokenizer/vocab.json').is_file()):
+        config=STRATA_PROFILE
+        if not (S.is_file() and config.is_file() and (TOKENIZER/'vocab.json').is_file()):
             raise RuntimeError('Strata or the prepared tokenizer is missing.')
         prof=json.loads(config.read_text())
         if Path(prof['exe']).resolve().parent.parent!=RES/'engine-bundle' or not Path(prof['exe']).is_file():
@@ -174,15 +204,13 @@ def package(i):
     return (weights['size'] if MODELS[i][2]=='llama-server' else sum(x['size'] for x in layers))/2**30+3,blob
 
 # Magnitude 0.3.41. Start only for a user request. No pull, connect or update commands.
-MAG_HOME=Path.home()/'.magnitude'
-MAG=MAG_HOME/'bin/magnitude'
-MAG_BIN=MAG_HOME/'releases/artifacts/0.3.41/darwin-arm64/icn-base-darwin-arm64/272168fe71c3f1723b47806e8bf0eaf98fdc46041d21e692b14358f8432af150/bin/magnitude-inference'
 MAG_SANDBOX=Path('/usr/bin/sandbox-exec')
 MAG_PROFILE='(version 1) (allow default) (deny network-outbound (remote ip "*:*")) (allow network-outbound (remote ip "localhost:*"))'
 
 def mag_present():
-    return (MAG.is_file() and MAG_BIN.is_file() and MAG_SANDBOX.is_file()
-            and MAG.resolve()==MAG_HOME/'cli/0.3.41/magnitude')
+    return (MAG is not None and MAG_BIN is not None and MAG.is_file() and MAG_BIN.is_file() and MAG_SANDBOX.is_file()
+            and MAG.resolve()==MAG_HOME/'cli/0.3.41/magnitude'
+            and MAG_BIN.name=='magnitude-inference' and MAG_HOME.resolve() in MAG_BIN.resolve().parents)
 
 def mag_command(*args):
     return [str(MAG_SANDBOX),'-p',MAG_PROFILE,str(MAG),*args]
@@ -197,7 +225,7 @@ def mag_setup(port,tmp):
         raise RuntimeError('The offline Magnitude configuration changed. Check the version and update settings.')
     env={k:os.environ[k] for k in ('HOME','USER','LOGNAME','LANG','TMPDIR','LC_ALL','LC_CTYPE') if k in os.environ}
     env.update(PATH='/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin',
-               MAGNITUDE_PORT=str(port),NO_PROXY='localhost,127.0.0.1,::1',
+               MAGNITUDE_HOME=str(MAG_HOME),MAGNITUDE_PORT=str(port),NO_PROXY='localhost,127.0.0.1,::1',
                HF_HUB_OFFLINE='1',HF_HUB_DISABLE_TELEMETRY='1',NO_COLOR='1')
     return mag_command('serve'),env,tmp,'/inference/v1/models'
 
@@ -207,7 +235,7 @@ def mag_sizes(i,path):
         args=path['args']
         files=[Path(args[args.index(key)+1]) for key in ('--native','--ple-gguf')]
         if len(set(files))!=2 or len({p.parent for p in files})!=1:
-            raise RuntimeError('The split Qwen files do not share a folder.')
+            raise RuntimeError('The split model files do not share a folder.')
         return {sum(p.stat().st_size for p in files)},files[0].parent.resolve()
     manifest=MANIFESTS[i]
     size=path.stat().st_size
@@ -333,7 +361,7 @@ def configure(i,mode,path,tmp,port,token,ctx=CTX):
     args=list(path['args'])
     if '--max-context' not in args:raise RuntimeError('The Strata profile needs a context setting.')
     args[args.index('--max-context')+1]=str(ctx)
-    prof=dict(exe=path['exe'],args=args,cwd=str(RES/'control'),tokenizer=str(LAB/'pack-q2/tokenizer'),
+    prof=dict(exe=path['exe'],args=args,cwd=str(RES/'control'),tokenizer=str(TOKENIZER),
               model_name=tag,host='127.0.0.1',port=port,log=str(tmp/'session.log'),backend='metal',lib_dirs=[],
               env={'STRATA_METAL_STREAM':'1','STRATA_METAL_ARENA_GB':'6','STRATA_PLE_AUTO_RAM':'0'},
               open_browser=False,drafting='off',mtp=False)

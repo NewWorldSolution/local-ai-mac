@@ -68,8 +68,8 @@ The output is `build/Local AI Mac.app`. The build signs that copy locally and ve
 Most people can use the default Ollama setup. Advanced engine support is experimental and requires separately installed software. No third-party engines, profiles or weights are bundled.
 
 - **llama-server** can handle selected local Ollama GGUF tags. Create `~/Library/Application Support/Local AI Mac/Device.json` with `{"llamaModels":["your-model:your-tag"]}`, using an exact installed tag. The server must support the flags in `src/worker.py`. Use an empty list to return to Ollama.
-- **Magnitude** appears only for the specific local 0.3.41 installation recognized by the worker. It requires local-only configuration. Preparing a model may change that runtime’s context or drafter choices.
-- **Strata** support requires a separately prepared Qwen profile, tokenizer and engine. It stays off unless `enableStrata` is set to true in Device.json and the local Strata assets exist. See `package()` in the worker for the required structure. Only use profiles you created or reviewed.
+- **Magnitude** stays off by default. In Device.json, set `enableMagnitude` to true and add a `magnitude` object with absolute paths for `home` (the runtime’s existing configuration directory) and `inference` (the installed magnitude-inference executable inside that directory). The CLI must resolve to version 0.3.41. Disable external providers, networking and automatic updates before use. Preparing a model may change local settings.
+- **Strata** stays off by default. To use a prepared split model, set `enableStrata` to true and add a `strata` object with `tag` (your model name), `resources` (the app’s Resources directory), `profile` (a local profile file) and `tokenizer` (the directory containing vocab.json). Use absolute paths and profiles you have reviewed. The worker expects the control and engine-bundle directories below resources. Keep Device.json private and outside the repository.
 
 ## Source layout
 
