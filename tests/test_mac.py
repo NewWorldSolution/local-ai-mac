@@ -88,6 +88,38 @@ class Discovery(unittest.TestCase):
         worker.require_chat([dict(name='fiction',capabilities=['completion'])],'fiction')
         with self.assertRaisesRegex(RuntimeError,'chat support'):
             worker.require_chat([dict(name='fiction',capabilities=['embedding'])],'fiction')
+    def test_require_chat_manifest_fallback(self):
+        folder=Path(tempfile.mkdtemp()).resolve()
+        name='fiction.example/library/garden:tiny'
+        row={'name':name}
+        manifest=folder/'garden'
+        other=folder/'other'
+        other.write_text(json.dumps({'capabilities':['completion']}))
+        manifests={'model:'+name:manifest,'model:garden:tiny':other}
+        with patch.object(worker,'M',folder),patch.dict(worker.MANIFESTS,manifests,clear=True):
+            for caps in (None,[],['embedding']):
+                manifest.write_text(json.dumps({'capabilities':['embedding']}))
+                request=row if caps is None else dict(row,capabilities=caps)
+                with self.assertRaisesRegex(RuntimeError,'chat support'):
+                    worker.require_chat([request],name)
+            manifest.write_text(json.dumps({'capabilities':['completion']}))
+            with patch.object(worker,'chat_manifest',wraps=worker.chat_manifest) as check:
+                worker.require_chat([row],name)
+                check.assert_called_once_with(manifest,name)
+                worker.require_chat([dict(row,capabilities=[])],name)
+                self.assertEqual(check.call_count,2)
+                with self.assertRaisesRegex(RuntimeError,'chat support'):
+                    worker.require_chat([dict(row,capabilities=['embedding'])],name)
+                worker.require_chat([dict(row,capabilities=['completion'])],name)
+                self.assertEqual(check.call_count,2)
+            manifest.write_text('{')
+            with self.assertRaisesRegex(RuntimeError,'chat support'):
+                worker.require_chat([row],name)
+            with self.assertRaisesRegex(RuntimeError,'chat support'):
+                worker.require_chat([{'name':'absent:latest'}],'absent:latest')
+            with self.assertRaisesRegex(RuntimeError,'not found'):
+                worker.require_chat([row],'garden:tiny')
+
     def test_deletion_disclosure(self):
         for doc in ('docs/MAC.md','docs/PORTABLE.md','src/help.js','src/workspace.js'):
             self.assertIn('Deleted text can remain on disk',(Path(__file__).resolve().parents[1]/doc).read_text())

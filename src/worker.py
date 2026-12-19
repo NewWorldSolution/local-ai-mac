@@ -81,8 +81,14 @@ def require_chat(rows,tag):
     row=next((x for x in rows if isinstance(x,dict) and x.get('name')==tag),None)
     if row is None:raise RuntimeError('That local model was not found. No download was started.')
     caps=row.get('capabilities')
-    if caps and (not isinstance(caps,list) or 'completion' not in caps):
-        raise RuntimeError('This model does not advertise chat support. Choose a chat model.')
+    if caps is None or caps==[]:
+        # A local listing can omit capabilities. Recheck the exact discovered
+        # registry and tag, without constructing a new path from the response.
+        manifest=MANIFESTS.get('model:'+tag)
+        if manifest is not None and chat_manifest(manifest,tag):return
+    elif isinstance(caps,list) and 'completion' in caps:
+        return
+    raise RuntimeError('This model does not advertise chat support. Choose a chat model.')
 
 def discover():
     global M
