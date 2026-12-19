@@ -1,0 +1,92 @@
+/* Local instruction library */
+.agentRail,.guideBar,.guideRow,.guideOn,#guideTabs,#guideScope,#guideActions,#guideConfirm,#activeGuides{display:flex;align-items:center;gap:7px}
+.agentRail{gap:0;flex-shrink:0}
+#rail .agentRail button{flex:1;justify-content:flex-start;padding:8px 0 8px 11px;font-size:13px;font-weight:510;color:var(--fg)}
+#agentButton{font-size:12px;padding:7px 9px;min-width:32px;max-width:164px;gap:6px;color:var(--action);background:var(--surface);border:1px solid var(--edge)}
+#agentButton span,.guideInfo small,.guideInfo strong,#activeGuides span,#skillHints small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#agentButton svg{width:15px;height:15px}
+#agentButton.chosen{background:var(--lav);font-weight:550}
+#activeGuides{margin:0 2px 7px;min-width:0}
+#activeGuides button{min-width:0;background:var(--soft);padding:5px 9px;gap:6px;color:var(--action);font-size:12px;font-weight:550}
+#activeGuides small{font-size:11.5px;font-weight:450;color:var(--fg);white-space:nowrap}
+.guideUsed{text-align:right;font-size:12px;line-height:1.45;color:var(--action);overflow-wrap:anywhere;margin:3px 4px 8px}
+#box{position:relative}
+#skillHints{position:absolute;bottom:calc(100% + 6px);left:0;padding:5px;background:var(--paper);border:1px solid var(--edge);border-radius:14px;width:min(410px,100%);box-shadow:0 8px 28px #1d173018;max-height:min(230px,28vh);overflow:auto;z-index:4}
+#skillHints button{justify-content:flex-start;font-weight:550;font-size:13px;color:var(--action);width:100%;text-align:left;overflow-wrap:anywhere;padding:8px 10px}
+#skillHints button.highlight{background:var(--lav)}
+#skillHints small{font-weight:400;font-size:12px;color:var(--muted)}
+#agentBox{max-width:660px;width:calc(100% - 38px);max-height:calc(100vh - 34px);padding:21px 23px 16px;background:var(--paper);overflow:hidden}
+#agentBox[open]{display:flex;flex-direction:column}
+#agentBox .sheetHead{margin-bottom:13px;flex-shrink:0}
+#agentTitle{font-size:20px}
+#agentMain,#guideEditor{min-height:0;overflow:auto;overscroll-behavior:contain;padding:3px 5px 10px;margin:0 -4px}
+#agentMain{height:min(470px,64vh)}
+#agentBox button{font-size:13px;font-weight:510;white-space:nowrap}
+#agentBox p{margin:7px 0}
+#agentBox #guideTabs,#guideScope{background:var(--surface);border:1px solid var(--line);padding:3px;border-radius:12px;gap:3px}
+#guideTabs button,#guideScope button{flex:1;color:var(--muted)}
+#agentBox button[aria-pressed=true]{color:var(--action);font-weight:590;background:var(--paper);box-shadow:0 1px 5px #17133113}
+.guideBar{margin:13px 0 8px}
+#agentBox .primary,#agentBox .useGuide{padding:9px 13px}
+#agentBox .useGuide{background:var(--lav);color:var(--action);padding:7px 13px}
+#agentBox .useGuide:hover{background:var(--accent);color:white}
+#agentBox #guideActive{border-radius:12px;padding:5px 9px;margin-bottom:12px;background:var(--soft);max-height:140px;overflow:auto}
+.guideOn{gap:7px}
+.guideOn small{font-size:11.5px;flex-shrink:0}
+.guideOn .guideInspect{padding:6px 5px;display:block;text-overflow:ellipsis;overflow:hidden;color:var(--action);text-align:left;margin-right:auto}
+#agentBox .guideOn button:last-child{font-size:12px;color:var(--muted)}
+.guideRow{gap:5px;border-bottom:1px solid var(--line);padding:11px 1px}
+.guideAvatar{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:11px;background:var(--soft);color:var(--action);font-weight:520;font-size:17px;margin-right:6px;overflow:hidden}
+.guideInfo{min-width:0;flex:1}
+.guideInfo strong,.guideInfo small{display:block;font-size:13.5px;font-weight:570}
+#agentBox .guideInfo small{font-size:12px;font-weight:430;margin-top:3px}
+#agentBox .guideInfo .guideSaved{font-size:11px;background:var(--surface);border-radius:5px;display:inline;margin-left:7px;padding:2px 5px}
+#agentBox .guideBlank{text-align:center;padding:32px 12px;color:var(--muted)}
+.guideGrid{display:grid;grid-template-columns:1fr 1.65fr;gap:12px;margin:0 0 13px}
+#agentBox label{min-width:0}
+#guideEditor>label,#guideSkill{margin:12px 0}
+#guideEditor textarea{max-height:42vh;line-height:1.45;-webkit-user-select:text;user-select:text}
+#guideOrigin{border-radius:11px;background:var(--soft);font-size:13px;line-height:1.5;color:var(--fg);padding:11px 12px;margin:0 0 13px;overflow-wrap:anywhere}
+#guideSize{display:block;margin:-6px 0 12px;font-size:12px}
+#agentOptions details{background:var(--surface);border-radius:11px;padding:11px 12px;margin-top:8px}
+#agentOptions summary{cursor:pointer;color:var(--action);font-size:13px;font-weight:550}
+#guideLinks,#guideFolders{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+#agentOptions .tick{overflow-wrap:anywhere;margin:3px 0;font-weight:450}
+#guideAssignments>label{margin-top:11px}
+#guideFoot{border-top:1px solid var(--line);padding-top:13px;flex-shrink:0}
+#guideFoot #guideDetail{font-size:12px;margin:7px 2px 1px;overflow-wrap:anywhere}
+#guideActions{justify-content:flex-end;margin-top:12px}
+#guideBack{margin-right:auto}
+#guideOnly{color:var(--action)}
+#guideConfirm{margin-top:8px;padding:8px 11px;line-height:1.45;border-radius:10px;font-size:12px;background:var(--soft);overflow-wrap:anywhere}
+#guideConfirm span{margin-right:auto}
+#agentBox .removeGuide,#agentBox .problem{color:var(--alert)}
+@media(max-width:1110px){
+  #agentButton{padding:7px}#agentButton span{display:none}
+}
+@media(max-width:990px){
+  #rail .agentRail button{padding-left:9px;gap:6px}
+  header{gap:4px}
+  .switch button{padding:7px 10px}
+  .switch svg{display:none}
+}
+@media(max-width:860px){
+  body:not(.hide) #current .symbol,body:not(.hide) #current .model svg,body:not(.hide) #current .engine svg{display:none}
+  #activeGuides button{flex-direction:column;align-items:flex-start;gap:2px}
+  #activeGuides span{max-width:100%}
+}
+@media(max-height:690px){
+  #agentBox{padding:13px 18px;max-height:calc(100vh - 18px)}
+  #guideFoot{padding-top:9px}#agentBox .sheetHead{margin-bottom:7px}
+  #agentBox #guideActive{max-height:85px}
+  .empty:has(#activeGuides:not([hidden])) #ideas{display:none}
+  #rail .agentRail button{padding-top:5px;padding-bottom:5px}
+}
+#agentBox #guideApprove{margin:0 2px 10px}
+#guideConnect{padding:7px 10px;margin-bottom:8px;color:var(--action);background:var(--paper);border:1px solid var(--edge)}
+#guidePreview{margin-bottom:10px;padding:3px 4px;color:var(--action);font-size:13px;font-weight:520}
+#guidePreview summary{cursor:pointer}
+#guidePreview pre{max-height:200px;overflow:auto;color:var(--fg);background:var(--surface);padding:11px 12px;border-radius:10px;font:13px/1.5 -apple-system,BlinkMacSystemFont,Arial;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+#guideConfirm button{flex-shrink:0}
+#guideActive .guideOn .guideInspect{white-space:nowrap;min-width:0}
+@media(max-height:580px){#guideFoot #guideDetail{line-height:1.35}#guideFoot #guideActions{margin-top:7px}}

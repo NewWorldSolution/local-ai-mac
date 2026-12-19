@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Local AI Mac</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="agents.css"><link rel="stylesheet" href="help.css"></head>
+<body>
+<aside id="rail">
+  <button id="new" class="new"><i data-icon="plus"></i><span>New chat</span><kbd>⌘ N</kbd></button>
+  <button id="searchChats" class="railTool"><i data-icon="search"></i>Search chats<kbd>⌘ K</kbd></button>
+  <button id="openLibrary" title="Local library · ⌘L"><i data-icon="folder"></i>Local library<span id="libraryCount"></span></button>
+  <div class="agentRail">
+    <button id="openAgents" class="railTool"><i data-icon="gem"></i>Agents</button>
+    <button id="openSkills" class="railTool"><i data-icon="code"></i>Skills</button>
+  </div>
+  <div class="projectHead"><label for="projectSelect">Project</label><button id="editProject" aria-label="Manage current project" title="Manage current project"><i data-icon="edit"></i></button><button id="newProject" aria-label="New project" title="New project · ⇧⌘N"><i data-icon="plus"></i></button></div>
+  <select id="projectSelect" aria-label="Current project"></select>
+  <button id="starter" hidden>Use project prompt</button>
+  <div id="recent" aria-label="Chats and saved conversations"></div>
+  <button id="archiveView" class="railTool" aria-pressed="false"></button>
+  <div id="storageWarning" hidden role="alert"></div>
+  <div id="device">
+    <div class="line"><i data-icon="mac"></i><strong>This Mac</strong><button title="Refresh memory estimate" aria-label="Refresh memory estimate" id="refresh"><i data-icon="refresh"></i></button></div>
+    <div class="track"><span></span></div>
+    <div class="memory" id="memory" title="Estimated free memory plus file cache. This is a conservative loading check.">Checking memory…</div>
+  </div>
+  <div class="railBottom">
+    <button id="settingsButton" class="railTool"><i data-icon="gear"></i>Settings</button>
+    <button id="about" class="railTool" title="Help &amp; workflows · ⌘?" aria-haspopup="dialog" aria-controls="help"><i data-icon="book"></i>Help</button>
+  </div>
+</aside>
+<main>
+<header>
+  <button id="sidebar" aria-label="Toggle sidebar" title="Toggle sidebar"><i data-icon="side"></i></button>
+  <div id="current"></div>
+  <button id="agentButton" aria-haspopup="dialog" aria-controls="agentBox"><i data-icon="gem"></i><span>Agent</span></button>
+  <div class="switch" aria-label="Workspace">
+    <button id="single"><i data-icon="chat"></i>Chat</button><button id="compare"><i data-icon="columns"></i>Compare</button>
+  </div>
+</header>
+<div id="workspace">
+  <div id="scroller"><div id="turns"></div></div>
+  <div id="dock">
+    <div id="welcome">
+      <img src="mark.svg" alt="" width="68" height="68">
+      <h1>What can I help with?</h1>
+      <p></p>
+      <button id="welcomeHelp" data-help="home"><i data-icon="book"></i>Explore workflows</button>
+    </div>
+    <div id="pair"></div>
+    <div id="chatTags" hidden></div>
+    <div id="activeGuides" hidden></div>
+    <div id="box">
+      <div id="skillHints" aria-label="Skill suggestions" hidden></div>
+      <div id="sourceStrip" hidden></div>
+      <textarea id="prompt" rows="2" placeholder="Ask a question or paste text…" aria-label="Your message" spellcheck="true" autocorrect="off" autocapitalize="off"></textarea>
+      <div id="tools">
+        <button id="addSource" title="Add files, folders, paths or instructions" aria-label="Add files, folders, paths or instructions" aria-haspopup="menu" aria-controls="menu" aria-expanded="false"><i data-icon="plus"></i></button>
+        <button id="filesButton" title="Add a folder or search the local library · ⌘L" aria-label="Local library" aria-controls="sourceBox" aria-haspopup="dialog"><i data-icon="folder"></i><span>Library</span></button>
+        <div id="reason"></div><button id="ctx" title="Change context and reply limits" aria-haspopup="dialog" aria-controls="limits">8K context · 4K reply</button>
+        <button id="send" title="Send message" aria-label="Send message" disabled></button>
+      </div>
+    </div>
+    <div id="sourceNotice" hidden role="status"></div>
+    <div id="note" role="status"></div>
+    <div id="ideas"></div>
+  </div>
+</div>
+<footer><button id="meter" aria-label="Estimated context usage"><span><i></i></span><b></b></button><span class="dot"></span><span id="saveStatus" role="status">Temporary chat</span><span class="sep">·</span><button id="save" title="Save chat on this Mac" aria-haspopup="dialog"><i data-icon="bookmark"></i>Save chat <kbd>⌘ S</kbd></button><button id="compact" title="Summarize earlier messages" aria-haspopup="dialog" aria-controls="compactBox" hidden><i data-icon="fold"></i>Compact</button><button id="export" title="Export chat · ⌘E" aria-label="Export chat"><i data-icon="export"></i><span>Export</span></button></footer>
+<dialog id="compactBox" aria-labelledby="compactTitle">
+  <h2 id="compactTitle">Compact chat <button class="helpLink" data-help="compact" aria-label="How to compact a chat"><i data-icon="info"></i></button></h2>
+  <p>Keep the full transcript here. Send a short summary of earlier exchanges with your next messages.</p>
+  <details id="priorMemo" hidden>
+    <summary>View current summary</summary>
+    <div id="priorText"></div>
+  </details>
+  <div class="compactRow">
+    <label for="keepRecent">Keep in full</label>
+    <select id="keepRecent"></select>
+  </div>
+  <p id="coverage"></p>
+  <div class="compactRow">
+    <label for="memo">Summary</label>
+    <button id="generateMemo"><i data-icon="gem"></i>Generate summary</button>
+    <button id="stopMemo" hidden><i data-icon="stop"></i>Stop</button>
+  </div>
+  <textarea id="memo" rows="7" placeholder="Generate a summary or write your own. Keep goals, decisions, exact numbers, sources and next steps." spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
+  <p id="memoStatus" role="status" aria-live="polite"></p>
+  <div class="limit-actions">
+    <button id="restoreMemo" hidden>Restore full history</button>
+    <button id="cancelMemo">Cancel</button>
+    <button id="applyMemo" disabled>Use summary</button>
+  </div>
+</dialog>
+<dialog id="saveBox" aria-labelledby="saveTitle">
+  <form id="saveForm">
+    <h2 id="saveTitle">Save chat</h2>
+    <label for="saveName">Name</label>
+    <input id="saveName" type="text" maxlength="100" required spellcheck="false" autocomplete="off">
+    <label for="moveProject">Project</label><select id="moveProject"></select>
+    <div class="saveFlags"><label><input id="pinChat" type="checkbox">Pin chat</label><label><input id="archiveChat" type="checkbox">Archive chat</label></div>
+    <p id="moveNote" hidden>Moving a chat keeps the transcript and its citations. It clears active sources and temporary instructions. Future questions will use the new project’s instructions.</p>
+    <p id="saveDetails">Messages, replies, source names and locations, approved summaries and settings are saved as plain text in your Mac account. Later replies save automatically. Draft recovery is optional in Settings. File access and the search index end on quit.</p>
+    <div class="limit-actions">
+      <button type="button" id="reveal">Show in Finder</button>
+      <button type="button" id="cancelSave">Cancel</button>
+      <button id="saveConfirm" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+</main>
+<div id="menu" hidden></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="searchBox" class="sheet" aria-labelledby="findTitle">
+  <div class="sheetHead"><h2 id="findTitle">Search saved chats</h2><button class="dismiss" aria-label="Close"><i data-icon="x"></i></button></div>
+  <input id="findQuery" type="search" maxlength="200" placeholder="Search titles, messages, summaries and sources" spellcheck="false" autocomplete="off" aria-label="Search terms">
+  <div class="selects"><select id="findProject" aria-label="Search in project"></select><select id="findStatus" aria-label="Chat status"><option value="all">All saved chats</option><option value="active">Active</option><option value="archived">Archived</option><option value="pinned">Pinned</option></select></div>
+  <p id="findInfo" role="status"></p><div id="findResults"></div>
+</dialog>
+<dialog id="settingsBox" class="sheet" aria-labelledby="prefsTitle">
+  <form id="prefsForm">
+    <div class="sheetHead"><h2 id="prefsTitle">Settings</h2><small>Local AI 1.8</small></div>
+    <details id="devicePanel"><summary>This Mac &amp; local models</summary>
+      <p id="deviceStatus" role="status">Checking this Mac…</p>
+      <p>Install Python 3 and Ollama with a local chat model. Choose a folder only if your Ollama models live elsewhere. Changes here apply immediately.</p>
+      <div><button type="button" id="selectModels">Choose folder…</button><button type="button" id="resetModels">Use default</button><button type="button" id="refreshModels">Refresh</button></div>
+      <p id="deviceNote" role="status"></p>
+    </details>
+    <div class="selects">
+      <label>Appearance<select id="theme"><option value="system">Match Mac</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+      <label>Chat text size<select id="fontSize"><option value="13">Small</option><option value="15">Standard</option><option value="17">Large</option><option value="19">Extra large</option></select></label>
+    </div>
+    <div class="preview" id="sampleText">Your messages and answers will look like this.</div>
+    <h3>New chats</h3>
+    <label class="tick"><input id="persistPicks" type="checkbox"><span>Remember model, engine, thinking and limits<small>Keep your latest choices for Chat and Compare on this Mac.</small></span></label>
+    <label class="tick"><input id="autoStore" type="checkbox"><span>Automatically save new chats<small>Save new conversations after the first reply. Manually saved chats always update after replies.</small></span></label>
+    <label class="tick"><input id="recover" type="checkbox"><span>Recover unsent drafts<small>Save draft text locally as you type. Turning this off clears recovered drafts from local storage. Open drafts stay in the window.</small></span></label>
+    <p>These options store plain text in your Mac account. Connected folders remain read-only.</p>
+    <div class="limit-actions"><button type="button" class="dismiss">Cancel</button><button class="primary" type="submit">Apply</button></div>
+  </form>
+</dialog>
+<dialog id="projectBox" class="sheet" aria-labelledby="projectTitle">
+  <form id="projectForm">
+    <div class="sheetHead"><h2 id="projectTitle">New project</h2><small>On this Mac</small></div>
+    <label>Project name<input id="projectName" maxlength="70" type="text" required autocomplete="off" placeholder="e.g. Research notes"></label>
+    <div class="saveFlags"><label><input id="pinProject" type="checkbox">Pin project</label><label><input id="archiveProject" type="checkbox">Archive project</label></div>
+    <label>Goal and instructions<textarea id="projectGuide" rows="3" maxlength="2400" placeholder="What are we working on? What should answers take into account?"></textarea></label>
+    <label>Approved notes and decisions<textarea id="projectNotes" rows="3" maxlength="2400" placeholder="These notes are shared across chats in this project."></textarea></label>
+    <p id="projectBudget"></p>
+    <details id="taskList"><summary id="taskTitle">Project checklist</summary>
+      <p>These tasks stay on this Mac. Only tasks you copy into a message or the approved notes are sent to the model.</p>
+      <div id="taskRows"></div>
+      <button id="addTask" type="button"><i data-icon="plus"></i>Add task</button>
+    </details>
+    <details id="projectExtra"><summary>Default model and reusable prompt</summary>
+      <label class="tick"><input id="projectChoice" type="checkbox"><span id="projectChoiceLabel">Use current model and limits in this project</span></label>
+      <button id="useCurrent" type="button">Use current chat settings</button>
+      <label>Reusable prompt<textarea id="projectStarter" rows="2" maxlength="4000" placeholder="A starting question to insert into the message box"></textarea></label>
+    </details>
+    <p>Project instructions and notes apply to every chat here. Choose Agents or Skills to add Markdown instructions for this project. Use Library to connect read-only sources until quit. Archived projects stay available in the project menu.</p>
+    <p id="projectError" class="problem" role="alert"></p>
+    <div class="limit-actions"><button type="button" class="dismiss">Cancel</button><button id="projectApply" class="primary" type="submit">Create project</button></div>
+  </form>
+</dialog>
+<dialog id="exportBox" class="sheet" aria-labelledby="exportTitle">
+  <div class="sheetHead"><h2 id="exportTitle">Export chat</h2><button class="dismiss" aria-label="Close"><i data-icon="x"></i></button></div>
+  <p>Save the full visible conversation, including earlier messages before Compact, model names and citation labels. Drafts, source previews and hidden reasoning stay out.</p>
+  <div id="formats"><button data-format="md">Markdown<small>.md</small></button><button data-format="pdf">PDF<small>.pdf</small></button><button data-format="docx">Word<small>.docx</small></button></div>
+  <p id="exportStatus" role="status">A new file will open in Finder in Local AI’s own Exports folder.</p>
+</dialog>
+<div id="dropCover" hidden><div><i data-icon="folder"></i>Drop files or folders for read-only access</div></div>
+<dialog id="agentBox" class="sheet" aria-labelledby="agentTitle">
+  <div class="sheetHead"><h2 id="agentTitle">Agents &amp; instructions</h2><button class="helpLink" data-help="instructions"><i data-icon="book"></i>Guide</button><button class="dismiss" aria-label="Close"><i data-icon="x"></i></button></div>
+  <div id="agentMain">
+    <details id="guidePreview" hidden><summary>Review active instructions</summary><pre></pre></details>
+    <div id="guideActive"></div>
+    <div id="guideTabs" aria-label="Library sections"></div>
+    <div class="guideBar">
+      <input id="guideSearch" type="search" placeholder="Find in library" aria-label="Find in library" autocomplete="off">
+      <button id="importGuide">Import Markdown…</button><button id="newGuide" class="primary">New</button>
+    </div>
+    <p id="guideIntro"></p>
+    <div id="guideList"></div>
+  </div>
+  <div id="guideEditor" hidden>
+    <div id="guideOrigin" hidden></div>
+    <div class="guideGrid">
+      <label>Use as<select id="guideKind"></select></label>
+      <label>Name<input id="guideName" type="text" maxlength="80" autocomplete="off"></label>
+    </div>
+    <div id="guideSkill" hidden>
+      <label>Slash command<input type="text" id="guideCommand" maxlength="60" placeholder="review-notes" autocorrect="off" spellcheck="false"></label>
+    </div>
+    <label id="guideRoleField"><span>Role and expertise</span><input id="guideRole" type="text" maxlength="500" autocomplete="off"></label>
+    <label><span id="guideBodyLabel">Instructions</span><textarea id="guideText" rows="7" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea></label>
+    <small id="guideSize"></small>
+    <div id="agentOptions">
+      <div class="guideGrid">
+        <label>Icon or initials<input type="text" id="guideIcon" maxlength="12" placeholder="◇"></label>
+        <label>Reply language<input type="text" id="guideLanguage" maxlength="80" placeholder="Match the question"></label>
+        <label>Style<input type="text" id="guideStyle" maxlength="160" placeholder="Concise, with examples"></label>
+        <label>Chat model<select id="guideModel"><option value="">Use chat selection</option></select></label>
+        <label>Engine<select id="guideEngine"></select></label>
+        <label>Thinking<select id="guideThinking"></select></label>
+      </div>
+      <p>Compare keeps both of your chosen models and sends the same instructions to each.</p>
+      <details id="guideAssignments"><summary>Skills, instructions &amp; memory</summary>
+        <p>Choose saved items to include whenever this agent is active.</p>
+        <div id="guideLinks"></div>
+        <label>Approved background notes<textarea id="guideNotes" rows="3" maxlength="16000" placeholder="Only add details you want this agent to remember."></textarea></label>
+      </details>
+      <details id="guideKnowledge"><summary>Read-only folders</summary>
+        <p>Choose folders to search while this agent is active. New folders also appear in the local Library. Access ends on revoke or quit. Folders checked separately in Library stay checked.</p>
+        <button id="guideConnect"><i data-icon="folder"></i>Add read-only folder…</button>
+        <div id="guideFolders"></div>
+      </details>
+    </div>
+    <label id="guideKeep" class="tick"><input id="guideSave" type="checkbox"><span>Also save in my library<small>Keep a local copy available across projects.</small></span></label>
+  </div>
+  <div id="guideFoot">
+    <label id="guideApprove" class="tick" hidden><input id="guideTrust" type="checkbox"><span>I reviewed this text and approve its use.</span></label>
+    <div id="guideScope" aria-label="Apply to"></div>
+    <p id="guideDetail"></p>
+    <p class="problem" id="guideError" role="alert" hidden></p>
+    <div id="guideConfirm" hidden role="alert"></div>
+    <div id="guideActions" hidden><button id="guideBack">Back</button><button id="guideRemove" class="removeGuide" hidden>Remove…</button><button id="guideOnly">Save to library</button><button id="guideUse" class="primary">Use</button></div>
+  </div>
+</dialog>
+<dialog id="sourceBox" aria-labelledby="libraryTitle">
+  <div class="libHead"><div><h2 id="libraryTitle">Local library</h2><p>Only checked sources are used here. Project defaults last until quit.</p></div>
+    <button class="helpLink" data-help="files"><i data-icon="book"></i>Guide</button><button id="libraryDone">Done</button>
+  </div>
+  <div class="libActions">
+    <button id="filePick"><i data-icon="paperclip"></i>Attach files</button>
+    <button id="folderPick"><i data-icon="folder"></i>Add folder</button>
+    <button id="pathPick"><i data-icon="path"></i>Enter path</button>
+    <span><i data-icon="lock"></i>Read-only · On this Mac</span>
+  </div>
+  <div id="sourceList" aria-label="Files and folders"></div>
+  <form id="fileSearch"><input id="keywords" type="search" aria-label="Keywords or filename" placeholder="Search checked sources by keyword or filename" maxlength="400" autocomplete="off" spellcheck="false"><button id="findFiles" type="submit">Search</button></form>
+  <div id="searchMessage" role="status" aria-live="polite"></div>
+  <div id="pinBar" hidden></div>
+  <div id="sourceHits"></div>
+  <details id="libraryHelp"><summary>Formats, limits and privacy</summary>
+    <p>Read text PDFs, Word (.docx, .doc), Excel (.xlsx), CSV, TSV, RTF, Markdown, plain text and common code files. Use selectable text for scans. For older .xls files, save a copy as .xlsx or CSV first. Excel uses stored values from visible sheets. Dates may appear as numbers and formulas are never recalculated.</p>
+    <p>Choose downloaded files on local disks. Folders include subfolders. Hidden items, links, common build folders, some sensitive filenames and unsupported files are skipped. A folder may still contain private information. Choose only the folders you intend to share.</p>
+    <p>Up to 16 sources, 10,000 files per folder, 32 MB per file, 8 MB extracted text per file and 160 MB of searchable text overall. Search ranks keywords. Try a filename with “page 12”, “row 6”, “paragraph 8” or “line 42” for a specific location. Only selected excerpts fit in a reply. Refresh after changing a file.</p>
+    <p>Uncheck to stop using a source in this chat. Revoke disconnects it from all chats and clears its index. Quitting clears all access. Saved chats keep your questions, answers and citation labels, which may contain private details. They never restore file access.</p>
+  </details>
+  <p class="libFoot">Access ends when you revoke it or quit. Your original files stay unchanged.</p>
+</dialog>
+<dialog id="limits" aria-labelledby="limits-title">
+<h2 id="limits-title">Context and reply limits <button class="helpLink" data-help="limits" aria-label="How to choose limits"><i data-icon="info"></i></button></h2>
+<p id="scope"></p>
+<fieldset>
+<legend>Context window</legend>
+<div class="sizes" id="contexts"></div>
+<p>Space for the conversation, your next message, thinking and the answer. A larger window uses more memory.</p>
+</fieldset>
+<fieldset>
+<legend>Reply limit</legend>
+<div class="sizes" id="outputs"></div>
+<p>Thinking and visible text share this budget. The answer can stop earlier if the conversation fills the window.</p>
+</fieldset>
+<div id="space" role="status"></div>
+<div class="limit-actions"><button id="cancel-limits">Cancel</button><button id="apply-limits">Apply</button></div>
+</dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="helpTop">
+    <i data-icon="book"></i><h2 id="helpTitle">Help &amp; workflows</h2>
+    <div class="helpFinder"><i data-icon="search"></i><input id="helpSearch" type="search" placeholder="Search a task, feature or /command" aria-label="Search help" autocomplete="off" spellcheck="false" maxlength="300"></div>
+    <button id="close" title="Close help · Esc" aria-label="Close help"><i data-icon="x"></i></button>
+  </div>
+  <div id="helpFilters" aria-label="Help categories"></div>
+  <div class="helpLayout">
+    <nav id="helpList" aria-label="Help topics"></nav>
+    <article id="helpArticle" tabindex="0" aria-label="Guide"></article>
+  </div>
+  <div class="helpBottom"><i data-icon="lock"></i><span>On this Mac · No model needed</span><span id="helpCount" role="status"></span></div>
+</dialog>
+<script src="formatting.js"></script>
+<script src="workspace.js"></script>
+<script src="sources.js"></script>
+<script src="agents.js"></script>
+<script src="help.js"></script>
+<script src="desk.js"></script>
+</body></html>

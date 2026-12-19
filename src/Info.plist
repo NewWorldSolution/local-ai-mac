@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>Local AI Mac</string>
+<key>CFBundleExecutable</key><string>LocalAI</string>
+<key>CFBundleIdentifier</key><string>io.github.newworldsolution.LocalAIMac</string>
+<key>CFBundleVersion</key><string>10</string>
+<key>CFBundleShortVersionString</key><string>1.8</string>
+<key>CFBundleIconFile</key><string>Desk.icns</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>LSMultipleInstancesProhibited</key><true/>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSQuitAlwaysKeepsWindows</key><false/>
+<key>NSHumanReadableCopyright</key><string>Private local workspace</string>
+</dict></plist>
