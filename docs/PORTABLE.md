@@ -1,10 +1,10 @@
 # Local AI Desk for Windows and Linux
 
-[Download the shared ZIP](https://github.com/NewWorldSolution/local-ai-mac/releases/download/v1.8.0-preview.2/Local-AI-Desk-Windows-Linux-preview.zip)
+[Download the shared ZIP](https://github.com/NewWorldSolution/local-ai-mac/releases/download/v1.8.0-preview.3/Local-AI-Desk-Windows-Linux-1.8-preview.3.zip)
 
 This preview opens in a current desktop browser. It needs Python 3.10 or later with SQLite support. It uses the Python standard library, so no additional Python packages are needed. You can use Help and manage projects without loading a model.
 
-When starting this source build, enter the terminal’s one-time code in the local tab within three minutes. The earlier preview ZIP uses a private address instead.
+**Avoid the old portable ZIP from preview.2.** Its browser launch address included an access key that could appear in process arguments. Stop that launcher before using the corrected package. Keep your saved data. Preview.3 uses a one-time terminal code. Enter it in the local tab within three minutes.
 
 ## Windows
 

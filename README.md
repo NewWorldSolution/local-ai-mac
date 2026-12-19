@@ -8,6 +8,10 @@ Ask two models the same question, check the passages behind an answer and keep t
 
 ## Choose a download
 
+**Avoid the old portable ZIP from preview.2.** Its browser launch address included an access key that could appear in process arguments. Stop that launcher before using the corrected package. Keep your saved data. Preview.3 uses a one-time terminal code.
+
+[Preview 3 release notes](docs/RELEASE-1.8-preview.3.md). Download links below become available when the owner publishes the release.
+
 | Platform | Download | What to do next |
 | --- | --- | --- |
 | macOS 14+ | [Mac app ZIP][mac] | [Set up the native app](docs/MAC.md) on Apple silicon or Intel. |
@@ -58,9 +62,9 @@ The Mac window and document reader are written in Objective-C. The Windows and L
 
 If reporting a problem, include the platform, app version and a small fictional example. Keep private prompts, documents, screenshots and launcher links out of public issues.
 
-[mac]: https://github.com/NewWorldSolution/local-ai-mac/releases/download/v1.8.0-preview.1/Local-AI-Mac-1.8-preview.zip
-[desktop]: https://github.com/NewWorldSolution/local-ai-mac/releases/download/v1.8.0-preview.2/Local-AI-Desk-Windows-Linux-preview.zip
-[release]: https://github.com/NewWorldSolution/local-ai-mac/releases/tag/v1.8.0-preview.2
+[mac]: https://github.com/NewWorldSolution/local-ai-mac/releases/download/v1.8.0-preview.3/Local-AI-Mac-1.8-preview.3.zip
+[desktop]: https://github.com/NewWorldSolution/local-ai-mac/releases/download/v1.8.0-preview.3/Local-AI-Desk-Windows-Linux-1.8-preview.3.zip
+[release]: https://github.com/NewWorldSolution/local-ai-mac/releases/tag/v1.8.0-preview.3
 
 ## License
 

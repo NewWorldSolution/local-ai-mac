@@ -5,9 +5,10 @@ import sys
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = "Local-AI-Desk-Windows-Linux-preview.zip"
+PACKAGE = "Local-AI-Desk-Windows-Linux-1.8-preview.3.zip"
 FILES = {
     "LICENSE": "LICENSE",
+    "RELEASE.md": "docs/RELEASE-1.8-preview.3.md",
     "Start Here.txt": "portable/Start Here.txt",
     "SETUP.md": "docs/PORTABLE.md",
     "Start Windows.cmd": "Start Windows.cmd",

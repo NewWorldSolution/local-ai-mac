@@ -2,7 +2,7 @@
 
 **Public edition limits** — The Mac app has no OS sandbox for the worker or engine, no app-level encryption at rest and no hardened runtime. Selected launch restrictions do not isolate an entire process. The portable edition runs a local web server and stores records without app-level encryption. Use fictional or non-sensitive data.
 
-[Download the Mac preview](https://github.com/NewWorldSolution/local-ai-mac/releases/tag/v1.8.0-preview.1) · [Device setup](#set-up-your-mac) · [Build from source](#build-from-source)
+[Download the Mac preview](https://github.com/NewWorldSolution/local-ai-mac/releases/tag/v1.8.0-preview.3) · [Device setup](#set-up-your-mac) · [Build from source](#build-from-source)
 
 **Preview status** — The universal app was compiled and its ad hoc signature was verified. Interactive use, model compatibility and performance on other Macs still need testing. It has no Apple Developer ID signature or notarization.
 
@@ -12,13 +12,13 @@
 2. Install a current [Python 3 for macOS](https://www.python.org/downloads/macos/) if needed. The app looks for Python 3.9 or later in standard Homebrew, Python.org and Apple developer tools locations. No pip packages are needed for the app.
 3. Install [Ollama](https://ollama.com/download/mac) and make sure you have a **local chat model**. If you already have one, keep it. Otherwise choose a small model in Ollama and let it finish downloading. Cloud-only and embedding models are unsuitable. The ZIP contains no model weights.
 4. Finish other model jobs. Quit the Ollama desktop app after setup. Local AI Mac starts its own local server when you send a message.
-5. On the [release page](https://github.com/NewWorldSolution/local-ai-mac/releases/tag/v1.8.0-preview.1), choose **Local-AI-Mac-1.8-preview.zip**, expand it and move **Local AI Mac.app** into Applications. If macOS blocks the preview, use the local source build below.
+5. On the [release page](https://github.com/NewWorldSolution/local-ai-mac/releases/tag/v1.8.0-preview.3), choose **Local-AI-Mac-1.8-preview.3.zip**, expand it and move **Local AI Mac.app** into Applications. If macOS blocks the preview, use the local source build below.
 6. Open **Settings → This Mac & local models**. Check memory, installed models and the location. Use **Choose folder** only for an existing local Ollama model directory containing both `manifests` and `blobs`. To switch back, choose **Use default**.
 7. Pick a small available model in the header. Start with **Model default** and **8K context**. Try “Give me a three-item packing list for a day trip.” Enable **Remember model, engine, thinking and limits** in Settings if you want to keep your choices.
 
 ### When Gatekeeper shows a warning
 
-Check that the archive came from the intended release and compare the published checksum. If you trust this specific preview and macOS only warns about an unidentified developer, try opening it once, then use **System Settings → Privacy & Security → Open Anyway** and confirm. If macOS reports damage or malware, stop. Keep Gatekeeper enabled. You can also build from reviewed source. See [Apple’s guidance](https://support.apple.com/en-us/102445).
+Check that the archive came from the intended release and compare the published checksum. The normal “Apple could not verify” dialog can appear for this unnotarized preview. If that is the only warning, you trust this build and your Mac allows it, check **System Settings → Privacy & Security** after the first open attempt. Use **Open Anyway** only for this verified copy. If macOS reports damage or malware, stop. Keep Gatekeeper enabled. You can also build from reviewed source. See [Apple’s guidance](https://support.apple.com/en-us/102445).
 
 Use **Help** or enter `/help` to explore features without starting a model. Try `/help review` for a sample workflow.
 
