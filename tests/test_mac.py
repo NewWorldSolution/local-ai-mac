@@ -64,8 +64,10 @@ class Discovery(unittest.TestCase):
     def test_public_limits(self):
         import plistlib
         root=Path(__file__).resolve().parents[1]
-        for doc in ('README.md','docs/MAC.md'):
+        limit=next(line for line in (root/'README.md').read_text().splitlines() if line.startswith('**Public edition limits**'))
+        for doc in ('README.md','docs/MAC.md','docs/PORTABLE.md'):
             text=(root/doc).read_text()
+            self.assertIn(limit,text,doc)
             for item in ('no OS sandbox for the worker or engine','no app-level encryption at rest','no hardened runtime','runs a local web server'):
                 self.assertIn(item,text)
         info=plistlib.loads((root/'src/Info.plist').read_bytes())
