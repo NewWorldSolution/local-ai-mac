@@ -1,0 +1,10 @@
+/* Browser controls for the shared native interface. */
+:root,button,input,textarea,select,kbd{font-family:system-ui,"Segoe UI",sans-serif}
+#selectModels,#resetModels,#pathPick,#reveal,#formats button:not([data-format="md"]),.sourceRow .reload{display:none!important}
+#formats{grid-template-columns:1fr}
+#rail kbd{font-size:11px;white-space:nowrap}
+#device strong{font-size:12px}
+#formats button{width:100%}
+#deviceStatus{overflow-wrap:anywhere}
+#libraryHelp p{line-height:1.55}
+body{overscroll-behavior:none}

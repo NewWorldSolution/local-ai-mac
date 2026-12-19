@@ -1,0 +1,29 @@
+LOCAL AI DESK   /   Windows and Linux preview   /   1.8
+NewWorldSolution
+
+1. Extract the whole ZIP. Use a current desktop browser and Python 3.10 or later.
+   Install Python from https://www.python.org/downloads/ or your Linux distribution.
+   The launcher uses only the Python standard library.
+
+2. To chat, install Ollama and a local chat model separately.
+   https://docs.ollama.com/windows
+   https://docs.ollama.com/linux
+   Disable Ollama cloud features before chatting. Set OLLAMA_NO_CLOUD=1 on the
+   Ollama service and restart it. See SETUP.md for details. Keep Ollama running
+   on this computer. Finish other model jobs and let their models unload first.
+
+3. On Windows, double-click Start Windows.cmd.
+   On Linux, open Terminal in this folder and run sh start-linux.sh
+   Keep the terminal open. If the browser does not open, use the full private
+   address shown in the terminal. Do not share that address.
+
+4. In Settings, open This computer & local models, then click Refresh.
+   Select a small local model and leave thinking at Model default.
+   Open Help or type /help to try a workflow without running a model.
+
+5. Save important chats and drafts before reloading or closing the tab.
+   Use Ctrl+C in the terminal to stop the launcher. File access is read-only
+   and ends when you revoke access, close the tab or reload it.
+
+This is an experimental preview. Windows, Linux and model testing are pending.
+See SETUP.md for privacy, storage and troubleshooting details.

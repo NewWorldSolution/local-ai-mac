@@ -380,7 +380,7 @@ function createHelp(){
     if(box.open){query.focus();return}
     hideMenu();priorFocus=document.activeElement;
     parentDialog=document.querySelector('dialog[open]');
-    inventory=agentDesk.directory();pages=[...topics(),...inventory.map(itemPage)];
+    inventory=agentDesk.directory();pages=[...(window.portableTopics?window.portableTopics(topics()):topics()),...inventory.map(itemPage)];
     if(id==='home'&&parentDialog){
       const byDialog={agentBox:'instructions',sourceBox:'files',limits:'limits',compactBox:'compact',
         saveBox:'save',exportBox:'export',projectBox:'project',settingsBox:'setup',searchBox:'save'};

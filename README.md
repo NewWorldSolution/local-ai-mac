@@ -1,72 +1,61 @@
-# Local AI Mac
+<p align="center"><img src="src/mark.svg" width="82" height="82" alt=""></p>
+<h1 align="center">Local AI Desk</h1>
+<p align="center">A local workspace for questions, document review and project decisions.<br>Built by <a href="https://github.com/NewWorldSolution">NewWorldSolution</a> · Preview 1.8</p>
 
-A private macOS assistant for chatting with local models, comparing answers, reading selected documents and reusing project instructions.
+Ask two models the same question, check the passages behind an answer and keep the result with your project. You choose which chats to save and which files the assistant can read. The app runs on your computer and uses models you install separately.
 
-[Download the Mac preview](https://github.com/NewWorldSolution/local-ai-mac/releases/tag/v1.8.0-preview.1) · [Device setup](#set-up-your-mac) · [Build from source](#build-from-source)
+## Choose a download
 
-**Preview status** — The universal app was compiled and its ad hoc signature was verified. Interactive use, model compatibility and performance on other Macs still need testing. It has no Apple Developer ID signature or notarization.
+| Platform | Download | What to do next |
+| --- | --- | --- |
+| macOS 14+ | [Mac app ZIP][mac] | [Set up the native app](docs/MAC.md) on Apple silicon or Intel. |
+| Windows | [Windows & Linux ZIP][desktop] | Extract all files, then open **Start Windows.cmd**. [Windows setup](docs/PORTABLE.md#windows) |
+| Linux | [Windows & Linux ZIP][desktop] | Extract the ZIP, then run `sh start-linux.sh` in the extracted folder. [Linux setup](docs/PORTABLE.md#linux) |
 
-## Set up your Mac
+**You need Python, Ollama and a local chat model.** The app does not download weights. Windows and Linux share one package that opens a tab in your browser and connects to Ollama on your machine. Keep Ollama running on those systems. The Mac app starts a separate local service.
 
-1. Use a Mac with macOS 14 or later. This build contains Apple silicon and Intel code. [Ollama on macOS](https://docs.ollama.com/macos) describes the hardware requirements, including CPU-only inference on Intel.
-2. Install a current [Python 3 for macOS](https://www.python.org/downloads/macos/) if needed. The app looks for Python 3.9 or later in standard Homebrew, Python.org and Apple developer tools locations. No pip packages are needed for the app.
-3. Install [Ollama](https://ollama.com/download/mac) and make sure you have a **local chat model**. If you already have one, keep it. Otherwise choose a small model in Ollama and let it finish downloading. Cloud-only and embedding models are unsuitable. The ZIP contains no model weights.
-4. Finish other model jobs. Quit the Ollama desktop app after setup. Local AI Mac starts its own local server when you send a message.
-5. On the [release page](https://github.com/NewWorldSolution/local-ai-mac/releases/tag/v1.8.0-preview.1), choose **Local-AI-Mac-1.8-preview.zip**, expand it and move **Local AI Mac.app** into Applications. If macOS blocks the preview, use the local source build below.
-6. Open **Settings → This Mac & local models**. Check memory, installed models and the location. Use **Choose folder** only for an existing local Ollama model directory containing both `manifests` and `blobs`. To switch back, choose **Use default**.
-7. Pick a small available model in the header. Start with **Model default** and **8K context**. Try “Give me a three-item packing list for a day trip.” Enable **Remember model, engine, thinking and limits** in Settings if you want to keep your choices.
+**Preview status** — The Mac build has a verified ad hoc signature and has not been notarized by Apple. The Windows and Linux launchers are experimental. Interactive workflows, model compatibility and performance still need testing on each platform. [Release files and checksums][release]
 
-Use **Help** or enter `/help` to explore features without starting a model. Try `/help review` for a sample workflow.
+## Start with a task
 
-## What you can do
-
-| Goal | Start here |
+| I want to… | Try this |
 | --- | --- |
-| Keep work together | Make a project, set its instructions, add tasks and save chats with ⌘S. |
-| Ask about a document | Use **+ → Attach files** or **Add folder**. Open Library to pick passages and check citations. |
-| Compare answers | Select **Compare**, set A and B independently and send one self-contained prompt. |
-| Reuse instructions | Choose **Agents** or **Skills**, or import a Markdown file through **+ → Import instructions**. Review the text and choose one message, this session or this project. |
-| Get help with a long chat | Use **Compact**, review the summary and keep recent exchanges. Restore full history from the same panel. |
-| Prepare a handoff | Try `/prepare-codex-prompt` or `/prepare-claude-prompt`. Review the draft before copying it elsewhere. |
+| Find out what I can do | Open **Help** or enter `/help`. Search for a task, inspect active instructions or try an example without starting a model. |
+| Compare answers | Choose **Compare** and set a different model or thinking mode on each side. Both receive the same fresh prompt, one at a time. |
+| Check a document | Use **+ → Attach files** or **Add folder**. Open **Library**, search for a phrase and pin the passages that matter. Review the labels under the answer. |
+| Return to a project | Add a goal, instructions, notes and tasks. Save a chat in that project, then search or pin it for later. |
+| Reuse an assistant | Choose an agent, use a skill or import `CLAUDE.md` or `SKILL.md`. Review the text and apply it to one message, the session or the project. |
+| Work through a long conversation | Use **Compact** to draft a summary, choose how much recent history to keep and review it before accepting. You can restore the full history. |
+| Continue in another tool | Use `/prepare-codex-prompt` or `/prepare-claude-prompt`. Review the draft before copying it yourself. |
 
-## Storage and privacy
+## Which features differ?
 
-- This distribution has its own app identifier and stores settings and saved work under `~/Library/Application Support/Local AI Mac/`. It does not import an existing Local AI installation or sync anything to this repository.
-- Chat saving and draft recovery are optional. Saved chats, projects, agents and notes are plain text in your account. Answers and citation labels may include details from your documents.
-- The document reader uses a separate process with writes and networking denied. Folder access and its in-memory index end when revoked or when the app quits. A custom **model** directory is a separate, persistent device preference.
-- Inference uses a private loopback server and the [Ollama local-only setting](https://docs.ollama.com/faq). The app requests no model downloads. Installing software or fetching weights separately may require the internet.
-- Markdown imports are editable copies. The app does not execute hooks, scripts or linked files from an import.
+| | Mac | Windows and Linux |
+| --- | --- | --- |
+| Interface | Native macOS window | Local browser tab and Python launcher |
+| Models | Ollama plus optional experimental engines | Local Ollama chat models |
+| Read-only sources | File and folder picker, path entry and drag and drop | Browser file and folder picker, drag individual files |
+| Documents | Text, code, Markdown, CSV, Office formats and selectable PDF text with Poppler | UTF-8 text, code, Markdown, CSV, TSV and structured text |
+| Export | Markdown, PDF and Word | Markdown download |
 
-## Troubleshooting
+## What stays on your device
 
-| Symptom | What to do |
-| --- | --- |
-| No models | Check the local model in Ollama. In Settings choose its storage folder or **Use default**, then **Refresh**. Restart the app after installing Python or Ollama. |
-| Model missing after a change | Select an installed model in the header. Saved choices keep their model names even when a model is removed. |
-| Thinking is unsupported | Choose **Model default**. Thinking options depend on the weights and engine. |
-| Memory warning | End other jobs, refresh memory, use a smaller model or lower context. The app estimates headroom and stops on sustained pressure or swap growth. |
-| PDF text missing | Install Poppler’s `pdftotext` in a standard Homebrew location, then reopen. Scanned pages need selectable text. |
-| Folder not indexed | Use downloaded local files. The reader skips links, hidden items, unsupported formats and some sensitive names. See Library for limits. |
-| macOS blocks the downloaded app | Review the source and build locally. This preview is ad hoc signed. |
+- The app has no hosted chat service or GitHub sync. The repository and release packages contain no user workspaces, model weights or personal device settings.
+- Chat saving and draft recovery are optional. Saved chats, projects and instructions are stored locally without app-level encryption. Check your backup, sync and browser settings before using sensitive information.
+- Connected folders are read-only. Source indexes stay in memory. Questions, approved summaries, answers and citation labels may preserve information from a source after you revoke access.
+- Imported Markdown is editable instruction text. It cannot grant permissions or execute a command. Treat documents as untrusted input and check citations before relying on an answer.
+- Review [Ollama’s local-only settings](https://docs.ollama.com/faq) before use. Installing software or acquiring models separately may need internet access.
 
-## Build from source
+## Inside the project
 
-Install [Apple’s Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools) or Xcode with a macOS 14 or newer SDK. In the repository folder run
+The Mac window and document reader are written in Objective-C. The Windows and Linux launcher uses the Python standard library and SQLite. Both editions share the same HTML, CSS and JavaScript for chat, projects, agents and the searchable workflow guide.
 
-```sh
-bash build.sh
-```
+- [Mac build and engine notes](docs/MAC.md#build-from-source)
+- [Windows and Linux setup, storage and troubleshooting](docs/PORTABLE.md)
+- [Shared interface and Mac source](src/) · [Portable service and browser integration](portable/)
 
-The output is `build/Local AI Mac.app`. The build signs that copy locally and verifies it. It does not launch the app or install software. Move an earlier build out of the way before rebuilding.
+If reporting a problem, include the platform, app version and a small fictional example. Keep private prompts, documents, screenshots and launcher links out of public issues.
 
-## Optional engines
-
-Most people can use the default Ollama setup. Advanced engine support is experimental and requires separately installed software. No third-party engines, profiles or weights are bundled.
-
-- **llama-server** can handle selected local Ollama GGUF tags. Create `~/Library/Application Support/Local AI Mac/Device.json` with `{"llamaModels":["your-model:your-tag"]}`, using an exact installed tag. The server must support the flags in `src/worker.py`. Use an empty list to return to Ollama.
-- **Magnitude** appears only for the specific local 0.3.41 installation recognized by the worker. It requires local-only configuration. Preparing a model may change that runtime’s context or drafter choices.
-- **Strata** support requires a separately prepared Qwen profile, tokenizer and engine. It stays off unless `enableStrata` is set to true in Device.json and the local Strata assets exist. See `package()` in the worker for the required structure. Only use profiles you created or reviewed.
-
-## Source layout
-
-`src/LocalAI.m` hosts the native window and local storage. `src/worker.py` discovers models and handles inference. `src/SourceLibrary.m` and `src/reader.py` handle document access. The remaining web assets implement the local interface, projects, workflows and Help.
+[mac]: https://github.com/NewWorldSolution/local-ai-mac/releases/download/v1.8.0-preview.1/Local-AI-Mac-1.8-preview.zip
+[desktop]: https://github.com/NewWorldSolution/local-ai-mac/releases/download/v1.8.0-preview.2/Local-AI-Desk-Windows-Linux-preview.zip
+[release]: https://github.com/NewWorldSolution/local-ai-mac/releases/tag/v1.8.0-preview.2

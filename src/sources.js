@@ -197,6 +197,7 @@ function createSources(){
       ['path','path','Enter path',''],
       ['instructions','gem','Import instructions…','']
     ]){
+      if(window.localBridge&&kind==='path')continue;
       const item=action('opt',label,()=>{input.focus();if(kind==='instructions')window.localInstructions();else openPicker(kind)});
       item.setAttribute('role','menuitem');item.tabIndex=-1;
       item.append(icon(art),el('span','label',label));

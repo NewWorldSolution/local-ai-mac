@@ -79,7 +79,7 @@ const starters=[
  ['code','Review code','Find a bug and add tests','Review this Python function. Explain the bug, fix it, and give two small tests that would catch the original problem.\n\ndef add_task(task, tasks=[]):\n    tasks.append(task)\n    return tasks'],
  ['book','Check sources','Compare two short excerpts','Use only the two excerpts below. Which claims are supported by both? Cite the page for each statement, preserve differences and flag missing information.\n\nBook A, PDF p. 12 — The entry names the root and describes a decoction.\nBook B, PDF p. 34 — The entry mentions the root and leaf. It gives no preparation method.\n\nIs a leaf decoction described?']
 ];
-const post=o=>window.webkit.messageHandlers.desk.postMessage(o);
+const post=o=>window.localBridge?window.localBridge(o):window.webkit.messageHandlers.desk.postMessage(o);
 let status=null,offline='',busy=false,cancelling=false,selected=null,items=[],auto=true,activeMenu=null;
 const input=$('#prompt'),scrollArea=$('#scroller'),menu=$('#menu');
 const freshChoice=id=>({id,mode:id==='4'?'medium':'auto'});

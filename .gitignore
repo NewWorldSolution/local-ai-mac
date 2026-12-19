@@ -26,3 +26,5 @@ Updates/
 Models/
 .ollama/
 .magnitude/
+*.sqlite3*
+*.db
