@@ -1,7 +1,18 @@
 'use strict';
 // Workspace data is separate from transcripts. A project ID associates chats
 // and user-authored guidance. No path, library grant or source excerpt is saved here.
+function projectRemoval(){
+  let pending='';
+  return {
+    active:()=>!!pending,
+    begin(id){if(pending)return false;pending=id;return true},
+    fields:()=>pending?{removal:true,projectID:pending}:{},
+    stored(id){if(!pending||pending!==id)return false;pending='';return true}
+  }
+}
 function createWorkspace(){
+  const removal=projectRemoval();
+  let removalWarning='';
   const projects=new Map(),unopenedDrafts=new Map();
   const validID=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x);
   const scope=()=>selected?.project||'';
@@ -124,7 +135,7 @@ function createWorkspace(){
   }
   function store(draftOnly=false){
     if(!ready||!writable||draftOnly&&!prefs.recover)return;
-    post({action:'storeWorkspace',draftOnly,state:workspaceState()})
+    post({action:'storeWorkspace',draftOnly,...removal.fields(),state:workspaceState()})
   }
   function changedChoices(){
     if(!prefs.remember||!writable)return;
@@ -527,15 +538,17 @@ function createWorkspace(){
     if(removeOK('Delete “'+name+'” and its draft?'))post({action:'deleteSession',id,previous:updated,confirmed:true})
   };
   $('#deleteProject').onclick=()=>{
+    if(removal.active()){tip('Retrying the previous project change. Wait for it to save before deleting another project.');store();return}
     const p=projects.get(editing);
     if(!p||busy||saving.size||!removeOK('Delete project “'+p.name+'”, its tasks and instructions? Chats move to No project.'))return;
+    removal.begin(editing);
     projects.delete(editing);agentDesk.dropProject(editing);sourceUI.dropProject(editing);
     for(const entry of library.values())if(entry.project===editing)entry.project='';
     for(const c of items)if(c.project===editing){
       c.project='';if(c.saved)c.saved.project='';c.sourceIDs=[];c.pins=[];c.sourceTarget=null;agentDesk.moved(c)
     }
     activeProject='';projectBox.close();
-    post({action:'storeWorkspace',removal:true,projectID:editing,state:workspaceState()});drawControls();rail()
+    store();drawControls();rail()
   };
   function event(evt){
     if(evt.maintenanceWarning)tip(evt.maintenanceWarning);
@@ -545,12 +558,21 @@ function createWorkspace(){
         const current=selected.saved?.id===id;
         items=items.filter(c=>c.saved?.id!==id);
         if(current){saveBox.close();input.value='';start(false,false,scope())}
-        post({action:'storeWorkspace',removal:true,state:workspaceState()});
+        post({action:'storeWorkspace',removal:true,...removal.fields(),state:workspaceState()});
         rail();if(findBox.open)renderSearch();break
       }
       case 'workspaceLoaded':load(evt.state);break;
-      case 'workspaceError':storageWarning(evt.text);tip(evt.text);break;
-      case 'workspaceStored':break;
+      case 'workspaceError':{
+        const text=removal.active()?'Project removal still pending. '+evt.text:evt.text;
+        if(removal.active())removalWarning=text;
+        storageWarning(text);tip(text);break
+      }
+      case 'workspaceStored':
+        if(removal.stored(evt.projectID)&&removalWarning){
+          if($('#storageWarning').textContent===removalWarning)storageWarning();
+          removalWarning='';if(!evt.maintenanceWarning)tip('Project removal and workspace changes saved.')
+        }
+        break;
       case 'searchMatches':
         if(findBox.open&&evt.key===searchKey){searchHits=evt.results;renderSearch()}break;
       case 'exportComplete':

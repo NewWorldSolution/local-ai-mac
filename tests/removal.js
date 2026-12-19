@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const r=vm.runInNewContext(fs.readFileSync('src/workspace.js','utf8')+';projectRemoval()');
+assert.ok(r.begin('fiction'));
+const first={...r.fields()};
+assert.equal(first.removal,true);
+assert.equal(first.projectID,'fiction');
+assert.ok(!r.stored(undefined));
+assert.ok(!r.begin('other'));
+assert.deepEqual({...r.fields()},first);
+assert.ok(!r.stored('other'));
+assert.ok(r.stored('fiction'));
+assert.deepEqual({...r.fields()},{});
+assert.ok(r.begin('other'));
+assert.ok(!r.stored('fiction'));

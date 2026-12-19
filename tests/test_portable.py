@@ -40,6 +40,22 @@ class Portable(unittest.TestCase):
                 self.assertEqual(server.request(req)['kind'],'workspaceError')
                 self.assertEqual(server.request(dict(req,removal=True,projectID='fiction'))['rev'],2)
                 self.assertEqual(statements.count('VACUUM'),2)
+    def test_failed_delete_then_settings(self):
+        import tempfile
+        from pathlib import Path
+        with patch.object(server,'STORE',Path(tempfile.mkdtemp())):
+            state=dict(version=1,settings={},drafts=[],projects=[dict(id='fiction')])
+            request=dict(action='storeWorkspace',state=state,rev=0)
+            self.assertEqual(server.request(request)['rev'],1)
+            state['projects']=[]
+            request.update(removal=True,projectID='fiction',rev=1)
+            with patch.object(server,'LIMIT',1):
+                self.assertEqual(server.request(request)['kind'],'workspaceError')
+            self.assertEqual(server.request(dict(action='loadWorkspace'))['state']['projects'],[dict(id='fiction')])
+            state['settings']['theme']='dark'
+            self.assertEqual(server.request(request)['kind'],'workspaceStored')
+            self.assertEqual(server.request(dict(action='loadWorkspace'))['state'],state)
+
     def test_release_docs(self):
         from portable import package
         self.assertIn('LICENSE',package.FILES)

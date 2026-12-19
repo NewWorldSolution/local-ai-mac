@@ -18,6 +18,7 @@
 @property(strong) NSURL *startURL;
 @property BOOL smoke,quitting,offline,gotStatus,loaded,workspaceWritable;
 @property(strong) NSDictionary *pendingWorkspace;
+@property(copy) NSString *pendingProjectRemoval;
 @property(strong) NSOperationQueue *searchQueue;
 @property(atomic,copy) NSString *searchID;
 @end
@@ -265,7 +266,8 @@
         [self workspaceProblem:@"Could not save workspace changes, including agents. Check local storage and workspace size."];return;
     }
     self.pendingWorkspace=nil;
-    [self sendEvent:@{@"kind":@"workspaceStored"}];
+    [self sendEvent:@{@"kind":@"workspaceStored",@"projectID":self.pendingProjectRemoval?:@""}];
+    self.pendingProjectRemoval=nil;
 }
 - (NSDictionary *)matchRecord:(NSDictionary *)record query:(NSString *)query {
     NSDictionary *(^match)(id,NSInteger)=^NSDictionary *(id text,NSInteger turn){
@@ -370,6 +372,7 @@
         [self workspaceProblem:@"Could not update the local workspace. The saved version is unchanged."];return;
     }
     self.pendingWorkspace=state;
+    self.pendingProjectRemoval=([d[@"removal"] isEqual:@YES] && [d[@"projectID"] isKindOfClass:NSString.class])?d[@"projectID"]:nil;
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(flushWorkspace) object:nil];
     if([d[@"draftOnly"] isEqual:@YES])[self performSelector:@selector(flushWorkspace) withObject:nil afterDelay:.4];
     else [self flushWorkspace];

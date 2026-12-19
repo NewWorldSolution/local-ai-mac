@@ -67,6 +67,7 @@
       }else{
         const event=await response.json();
         if(event.kind==='workspaceLoaded'||event.kind==='workspaceStored')revision=event.rev;
+        if(event.kind==='workspaceStored'&&body.removal)event.projectID=body.projectID;
         if(event.kind!=='stopping')receive(event);
       }
     }catch{
