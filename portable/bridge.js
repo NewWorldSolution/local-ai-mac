@@ -118,6 +118,10 @@
         /(?:^|[-_. ])(?:credentials?|secrets?|tokens?|passwords?|private[-_ ]?key|api[-_ ]?key|id_rsa)(?:$|[-_. ])/.test(s)))return false;
     return file.size>0&&file.size<=2*MiB&&extensions.has(segments.pop().split('.').pop());
   }
+  function eligibleFiles(group){
+    const files=group.filter(allowed);
+    return {selected:files.slice(0,2000),filtered:group.length-files.length,capped:Math.max(0,files.length-2000)}
+  }
   function chunks(text,id,revision,name,base){
     const parts=[];
     let line=1;
@@ -149,10 +153,11 @@
       const entry={bytes:0,passages:[]};
       library.set(id,entry);
       receive({kind:'sourceAdded',target,source:{...source}});
-      for(const file of group.slice(0,2000)){
+      const {selected,filtered,capped}=eligibleFiles(group);
+      for(const file of selected){
         if(!library.has(id))break;
         const used=Array.from(library.values()).reduce((n,s)=>n+s.bytes,0);
-        if(!allowed(file)||used+file.size>32*MiB)continue;
+        if(used+file.size>32*MiB)continue;
         entry.bytes+=file.size;
         try{
           const text=await readUTF(file);
@@ -165,6 +170,7 @@
       if(!library.has(id))continue;
       source.state=source.files?'ready':'empty';
       source.skipped=group.length-source.files;
+      source.message=group.length+' selected · '+filtered+' filtered · '+capped+' over the file cap · '+(selected.length-source.files)+' unreadable or over the memory limit';
       if(source.skipped)source.reasons='Check the file type, UTF-8 encoding and size. Hidden, sensitive and build filenames are filtered. See limits below.';
       receive({kind:'sourceUpdate',source});
     }

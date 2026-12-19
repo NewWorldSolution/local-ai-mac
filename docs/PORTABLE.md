@@ -33,7 +33,7 @@ When starting this source build, enter the terminal’s one-time code in the loc
 
 Click **+** and choose **Attach files** or **Add folder**. A browser may use the word “upload” for its folder picker. This app reads the selection in the tab and sends selected excerpts to the local service when you ask a question. No file path API is exposed. To use rules, choose **Import instructions** and review the Markdown before applying it.
 
-Use UTF-8 text files, Markdown, CSV, TSV, JSON or common code formats. Convert Office and PDF documents to text first. The library accepts up to 16 sources, considers the first 2,000 files in each folder, and limits a file to 2 MiB and the combined source data to 32 MiB. A large folder may take time for the browser to enumerate. Hidden items, some sensitive filenames and build folders are filtered. Pick a dedicated folder and check its contents first.
+Use UTF-8 text files, Markdown, CSV, TSV, JSON or common code formats. Convert Office and PDF documents to text first. The library accepts up to 16 sources, filters unsupported files first, then considers up to 2,000 eligible files per folder and reports counts, and limits a file to 2 MiB and the combined source data to 32 MiB. A large folder may take time for the browser to enumerate. Hidden items, some sensitive filenames and build folders are filtered. Pick a dedicated folder and check its contents first.
 
 Search **Library** and pin up to six passages for precise questions. Otherwise the app ranks excerpts by keyword and may use a file’s opening passage when no words match. Check what it supplied. Revoke and re-add a source to pick up edits. Revoke, reload or close the tab to end access. Saved replies, notes and citation labels may include private details.
 
