@@ -120,6 +120,26 @@ class Discovery(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,'not found'):
                 worker.require_chat([row],'garden:tiny')
 
+    def test_require_chat_config_family_without_capabilities(self):
+        import hashlib
+        folder=Path(tempfile.mkdtemp()).resolve()
+        (folder/'blobs').mkdir()
+        tag='garden:tiny'
+        row={'name':tag}
+        manifest=folder/'manifest'
+        with patch.object(worker,'M',folder),patch.dict(worker.MANIFESTS,{'model:'+tag:manifest},clear=True):
+            for family in ('llama','nomic-bert'):
+                with self.subTest(model_family=family):
+                    config=json.dumps({'model_family':family}).encode()
+                    digest=hashlib.sha256(config).hexdigest()
+                    (folder/'blobs'/('sha256-'+digest)).write_bytes(config)
+                    manifest.write_text(json.dumps({'config':{'digest':'sha256:'+digest}}))
+                    if family=='llama':
+                        worker.require_chat([row],tag)
+                    else:
+                        with self.assertRaisesRegex(RuntimeError,'chat support'):
+                            worker.require_chat([row],tag)
+
     def test_deletion_disclosure(self):
         for doc in ('docs/MAC.md','docs/PORTABLE.md','src/help.js','src/workspace.js'):
             self.assertIn('Deleted text can remain on disk',(Path(__file__).resolve().parents[1]/doc).read_text())
