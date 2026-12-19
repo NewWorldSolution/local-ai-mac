@@ -74,3 +74,7 @@ Most people can use the default Ollama setup. Advanced engine support is experim
 ## Source layout
 
 `src/LocalAI.m` hosts the native window and local storage. `src/worker.py` discovers models and handles inference. `src/SourceLibrary.m` and `src/reader.py` handle document access. The remaining web assets implement the local interface, projects, workflows and Help.
+
+### Removing a chat or project
+
+Deleted text can remain on disk, in backups or in exports. Deletion removes the selected item from the app. It does not securely erase every copy. Removing a project keeps its chats under **No project**.

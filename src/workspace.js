@@ -531,7 +531,7 @@ function createWorkspace(){
     if(r.warning&&r.text.trim())add('continue','Continue','forward','Continue this partial answer in its own chat, without a new source search');
     meta.after(group)
   }
-  const removeOK=text=>confirm(text+' This cannot be undone. Backups may still hold copies.');
+  const removeOK=text=>confirm(text+' This cannot be undone. Deleted text can remain on disk, in backups or in exports.');
   $('#deleteChat').onclick=()=>{
     if(!selected.saved||selected.storing||busy||!writable)return;
     const {id,name,updated}=selected.saved;

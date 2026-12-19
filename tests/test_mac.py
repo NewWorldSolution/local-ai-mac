@@ -52,3 +52,6 @@ class Discovery(unittest.TestCase):
         worker.require_chat([dict(name='fiction',capabilities=['completion'])],'fiction')
         with self.assertRaisesRegex(RuntimeError,'chat support'):
             worker.require_chat([dict(name='fiction',capabilities=['embedding'])],'fiction')
+    def test_deletion_disclosure(self):
+        for doc in ('docs/MAC.md','docs/PORTABLE.md','src/help.js','src/workspace.js'):
+            self.assertIn('Deleted text can remain on disk',(Path(__file__).resolve().parents[1]/doc).read_text())

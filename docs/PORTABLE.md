@@ -66,3 +66,7 @@ Search **Library** and pin up to six passages for precise questions. Otherwise t
 ## From a source checkout
 
 Use the same launchers at the repository root. The portable edition uses only `portable/` and the shared interface files in `src/`. macOS users should follow the [Mac guide](https://github.com/NewWorldSolution/local-ai-mac/blob/main/docs/MAC.md).
+
+### Removing a chat or project
+
+Deleted text can remain on disk, in backups or in exports. Deletion removes the selected item from the app. It does not securely erase every copy. Removing a project keeps its chats under **No project**.
