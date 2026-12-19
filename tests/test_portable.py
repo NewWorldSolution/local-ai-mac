@@ -89,10 +89,11 @@ class Portable(unittest.TestCase):
                 server.infer({'id':'example'},[],8192,2048,lambda kind,**data:phases.append(data['text']),False)
         self.assertTrue(any('Waiting' in text for text in phases))
     def test_release_links(self):
+        import package_mac
         from portable import package
         notes=(package.ROOT/package.FILES['RELEASE.md']).read_text()
         readme=(package.ROOT/'README.md').read_text()
-        for name,doc in [(package.PACKAGE,'PORTABLE.md'),('Local-AI-Mac-1.8-preview.3.zip','MAC.md')]:
+        for name,doc in [(package.PACKAGE,'PORTABLE.md'),(package_mac.MAC_PACKAGE,'MAC.md')]:
             for content in [notes,readme,(package.ROOT/'docs'/doc).read_text()]:
                 self.assertIn(name,content)
                 self.assertIn('v1.8.0-preview.3',content)

@@ -27,6 +27,40 @@ class Discovery(unittest.TestCase):
         self.assertEqual(worker.MODELS['4'][0],'Example')
         worker.optional_engines({})
         self.assertIsNone(worker.STRATA_PROFILE)
+    def test_mac_package(self):
+        import hashlib, os, package_mac
+        from zipfile import ZipFile
+        root=Path(tempfile.mkdtemp()).resolve()
+        bundle=root/'build'/'Local AI Mac.app'
+        contents=bundle/'Contents'
+        with self.assertRaises(ValueError):
+            package_mac.package(root)
+        for part in ('Info.plist','MacOS/LocalAI','_CodeSignature/CodeResources','Resources/fiction.txt'):
+            path=contents/part
+            path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_bytes(b'fictional fixture')
+        (root/'build'/'outside.txt').write_text('must stay outside')
+        executable=contents/'MacOS'/'LocalAI'
+        executable.chmod(0o755)
+        archive,checksum=package_mac.package(root)
+        self.assertEqual(archive,root/'dist'/package_mac.MAC_PACKAGE)
+        self.assertEqual(checksum.name,package_mac.MAC_PACKAGE+'.sha256')
+        data=archive.read_bytes()
+        expected=hashlib.sha256(data).hexdigest()+'  '+archive.name+'\n'
+        self.assertEqual(checksum.read_text(),expected)
+        with ZipFile(archive) as z:
+            self.assertIsNone(z.testzip())
+            self.assertEqual(set(z.namelist()),{p.relative_to(bundle.parent).as_posix()
+                                               for p in contents.rglob('*') if p.is_file()})
+            name=executable.relative_to(bundle.parent).as_posix()
+            self.assertEqual(z.read(name),b'fictional fixture')
+            if os.name=='posix':
+                self.assertTrue(z.getinfo(name).external_attr >> 16 & 0o100)
+        with self.assertRaises(FileExistsError):
+            package_mac.package(root)
+        self.assertEqual(archive.read_bytes(),data)
+        self.assertEqual(checksum.read_text(),expected)
+
     def test_public_limits(self):
         import plistlib
         root=Path(__file__).resolve().parents[1]

@@ -63,6 +63,10 @@ bash build.sh
 
 The output is `build/Local AI Mac.app`. The build signs that copy locally and verifies it. It does not launch the app or install software. Move an earlier build out of the way before rebuilding.
 
+### Package an existing Mac build
+
+After the local build and signature checks succeed, run `python3 -B package_mac.py` from the repository folder. This step reads `build/Local AI Mac.app` and creates `dist/Local-AI-Mac-1.8-preview.3.zip` and its `.zip.sha256` checksum. It stops if either output already exists. The files stay local.
+
 ## Optional engines
 
 Most people can use the default Ollama setup. Advanced engine support is experimental and requires separately installed software. No third-party engines, profiles or weights are bundled.

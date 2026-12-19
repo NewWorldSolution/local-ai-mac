@@ -1,0 +1,44 @@
+"""Archive the existing public Mac build locally. No build, launch or upload."""
+from hashlib import sha256
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
+
+ROOT = Path(__file__).resolve().parent
+MAC_PACKAGE = "Local-AI-Mac-1.8-preview.3.zip"
+
+
+def package(root=ROOT):
+    app = root / "build" / "Local AI Mac.app"
+    target = root / "dist" / MAC_PACKAGE
+    sidecar = target.with_suffix(".zip.sha256")
+    if target.exists() or sidecar.exists() or target.is_symlink() or sidecar.is_symlink():
+        raise FileExistsError("Keep the previous package and checksum in a separate folder first.")
+    if app.parent.is_symlink() or app.is_symlink() or not app.is_dir():
+        raise ValueError("Expected build/Local AI Mac.app from build.sh.")
+    files = []
+    for path in sorted(app.rglob("*")):
+        if path.is_symlink() or path.name.startswith("."):
+            raise ValueError("Use a clean Mac build without links or hidden files.")
+        if path.is_dir():
+            continue
+        if not path.is_file():
+            raise ValueError("Unexpected item in the Mac build.")
+        files.append(path)
+    for name in ("Info.plist", "MacOS/LocalAI", "_CodeSignature/CodeResources"):
+        if app / "Contents" / name not in files:
+            raise ValueError("Incomplete Mac app. Check the build and its local signature first.")
+
+    target.parent.mkdir(exist_ok=True)
+    # Keep the bundle root, signature resources and Unix executable permissions.
+    with ZipFile(target, "x", compression=ZIP_DEFLATED, compresslevel=9) as archive:
+        for path in files:
+            archive.write(path, path.relative_to(app.parent).as_posix())
+    digest = sha256(target.read_bytes()).hexdigest()
+    with sidecar.open("x", encoding="ascii", newline="\n") as out:
+        out.write(digest + "  " + target.name + "\n")
+    return target, sidecar
+
+
+if __name__ == "__main__":
+    for output in package():
+        print(output)
