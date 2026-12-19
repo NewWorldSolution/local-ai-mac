@@ -67,11 +67,22 @@ def chat_manifest(path,tag):
             source=blob_path(data['config'])
             if source.is_file() and source.resolve()==source and source.stat().st_size<=1048576:
                 config=json.loads(source.read_bytes())
-        caps=config.get('capabilities') or data.get('capabilities')
-        if caps:return 'completion' in caps
-        text=tag+':'+str(config.get('model_family',''))+':'+str(config.get('model_type',''))
+        if not isinstance(config,dict) or config.get('remote_host') or config.get('remote_model'):return False
+        for source in (config,data):
+            caps=source.get('capabilities')
+            if caps:return isinstance(caps,list) and 'completion' in caps
+        families=config.get('model_families') or []
+        if not isinstance(families,list):return False
+        text=':'.join([tag,str(config.get('model_family','')),str(config.get('model_type',''))]+[str(f) for f in families])
         return not re.search(r'embed|(?:^|[/_.:-])(?:bge|bert|nomic-bert|e5|minilm|gte|rerank)(?:[/_.:-]|$)',text,re.I)
     except (ValueError,TypeError,RuntimeError,OSError,AttributeError):return False
+
+def require_chat(rows,tag):
+    row=next((x for x in rows if isinstance(x,dict) and x.get('name')==tag),None)
+    if row is None:raise RuntimeError('That local model was not found. No download was started.')
+    caps=row.get('capabilities')
+    if caps and (not isinstance(caps,list) or 'completion' not in caps):
+        raise RuntimeError('This model does not advertise chat support. Choose a chat model.')
 
 def discover():
     global M
@@ -518,8 +529,8 @@ def run_model(i,mode,history,send,cancel,engine='default',ctx=CTX,output=OUTPUT)
                             local_version(json.loads(raw))
                             route='/api/tags'
                             continue
-                        if not mag and ollama(i) and MODELS[i][1] not in [x['name'] for x in json.loads(raw)['models']]:
-                            raise RuntimeError('That local model was not found. No download was started.')
+                        if not mag and ollama(i):
+                            require_chat(json.loads(raw)['models'],MODELS[i][1])
                         break
                 except OSError:pass
                 finally:con.close()

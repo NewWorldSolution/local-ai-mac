@@ -104,7 +104,7 @@ function createHelp(){
         'Models run one at a time. Compare waits for memory between replies. Ollama must report a valid version before receiving a question. Compare accuracy, completeness and timing. Use Branch on an answer for a single-model follow-up.'
       ],{links:['item-skill-compare-documents','models','branch'],tags:'compare chat a b fresh prompts models side by side speed benchmark'}),
       page('setup','Set up this Mac','Local AI Mac uses this computer’s installed Python, Ollama and local weights. It never requests model downloads.',[
-        'Install a current Python 3 and Ollama on this Mac. Make at least one local chat model available in Ollama. Quit other model sessions so memory is free.',
+        'Install a current Python 3 and Ollama on this Mac. Make at least one local chat model available in Ollama. The app checks available model metadata for chat support. Older configurations can omit this detail. Quit other model sessions so memory is free.',
         'Open Settings → This Mac & local models to see memory, the model folder and available models. The default folder is ~/.ollama/models.',
         'For a separate local drive, click Choose folder and select the parent of manifests and blobs. Click Refresh after adding a model. Reopen after installing Python or Ollama.',
         'Choose a small model in the header, leave thinking at Model default and try a short question. Use Remember model in Settings to keep that choice.'

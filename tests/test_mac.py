@@ -36,3 +36,19 @@ class Discovery(unittest.TestCase):
                 self.assertIn(item,text)
         info=plistlib.loads((root/'src/Info.plist').read_bytes())
         self.assertIn('NewWorldSolution',info['NSHumanReadableCopyright'])
+    def test_chat_config(self):
+        folder=Path(tempfile.mkdtemp()).resolve()
+        manifest=folder/'fiction'
+        digest='a'*64
+        manifest.write_text(json.dumps({'config':{'digest':'sha256:'+digest}}))
+        blob=folder/'blobs'/('sha256-'+digest)
+        blob.parent.mkdir()
+        with patch.object(worker,'M',folder):
+            for config,expect in [({'capabilities':['embedding']},False),({'capabilities':['completion']},True),
+                ({'model_families':['bert']},False),({'model_family':'fiction'},True),
+                ({'capabilities':'completion'},False),({'remote_host':'example'},False)]:
+                blob.write_text(json.dumps(config))
+                self.assertEqual(worker.chat_manifest(manifest,'fiction'),expect)
+        worker.require_chat([dict(name='fiction',capabilities=['completion'])],'fiction')
+        with self.assertRaisesRegex(RuntimeError,'chat support'):
+            worker.require_chat([dict(name='fiction',capabilities=['embedding'])],'fiction')
