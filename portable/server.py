@@ -34,6 +34,29 @@ ASSETS["/browser.css"] = HERE / "browser.css"
 ASSETS["/"] = UI / "index.html"
 TYPES = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml"}
 TOKEN = secrets.token_urlsafe(32)
+LAUNCH_LOCK = threading.Lock()
+LAUNCH_CODE = None
+LAUNCH_UNTIL = 0.0
+
+
+def issue_code():
+    global LAUNCH_CODE, LAUNCH_UNTIL
+    with LAUNCH_LOCK:
+        LAUNCH_CODE = secrets.token_hex(10)
+        LAUNCH_UNTIL = time.monotonic() + 180
+        return LAUNCH_CODE
+
+
+def exchange(code):
+    global LAUNCH_CODE
+    with LAUNCH_LOCK:
+        if (LAUNCH_CODE and time.monotonic() < LAUNCH_UNTIL
+                and hmac.compare_digest(code.encode(), LAUNCH_CODE.encode())):
+            LAUNCH_CODE = None
+            return TOKEN
+    return None
+
+
 JOB_LOCK = threading.Lock()
 CANCEL = threading.Event()
 JOB_STATE = threading.Lock()
@@ -473,8 +496,19 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if (not self.valid_host() or self.path != "/api"
                 or self.headers.get("Origin") != "http://" + self.server.local_host
-                or self.headers.get_content_type() != "application/json"
-                or not hmac.compare_digest(self.headers.get("X-Desk-Key", "").encode(), TOKEN.encode())):
+                or self.headers.get_content_type() != "application/json"):
+            self.send_error(403)
+            return
+        if self.headers.get("X-Desk-Code") and self.headers.get("Content-Length", "0") == "0":
+            key = exchange(self.headers["X-Desk-Code"])
+            if not key:
+                self.send_error(403)
+                return
+            data = encode({"key": key})
+            self.headers_for("application/json", len(data))
+            self.wfile.write(data)
+            return
+        if not hmac.compare_digest(self.headers.get("X-Desk-Key", "").encode(), TOKEN.encode()):
             self.send_error(403)
             return
         try:
@@ -511,10 +545,11 @@ def main():
     os.umask(0o077)
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as httpd:
         httpd.local_host = "127.0.0.1:" + str(httpd.server_port)
-        url = "http://" + httpd.local_host + "/#" + TOKEN
+        url = "http://" + httpd.local_host + "/"
         print("Local AI Desk is running. Keep this window open. Press Ctrl+C to stop.")
         print("If the browser did not open, use this private address on this computer only.")
-        print(url, flush=True)
+        print(url)
+        print("One-time code (3 minutes). Enter only in that tab:", issue_code(), flush=True)
         threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()
         try:
             httpd.serve_forever()

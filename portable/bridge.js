@@ -1,16 +1,41 @@
 'use strict';
 // Browser edition. The local service never accepts a path to a user's files.
 (()=>{
-  let key=location.hash.slice(1);
-  if(key)history.replaceState(null,'','/');
-  try{
-    if(key)sessionStorage.setItem('desk',key);
-    else key=sessionStorage.getItem('desk');
-  }catch{/* The original launcher URL still works without browser storage. */}
+  // A new launch needs the code printed by this launcher. Never put it in a URL.
+  let key='';
+  try{key=sessionStorage.getItem('desk')||''}catch{}
+  async function unlock(){
+    if(key)return;
+    const modal=document.createElement('dialog'),form=document.createElement('form');
+    const label=document.createElement('label'),code=document.createElement('input'),submit=document.createElement('button'),note=document.createElement('p');
+    label.textContent='Enter the one-time code from the Local AI terminal';
+    code.type='password';code.autocomplete='off';code.spellcheck=false;code.required=true;
+    submit.type='submit';submit.textContent='Open workspace';
+    note.textContent='The code expires after three minutes. Keep it private.';
+    label.append(code);form.append(label,note,submit);modal.append(form);document.body.append(modal);
+    modal.oncancel=e=>e.preventDefault();modal.showModal();code.focus();
+    await new Promise(resolve=>{
+      form.onsubmit=async e=>{
+        e.preventDefault();submit.disabled=true;
+        try{
+          const reply=await fetch('/api',{method:'POST',credentials:'omit',redirect:'error',
+            headers:{'Content-Type':'application/json','X-Desk-Code':code.value.trim()}});
+          if(!reply.ok)throw Error();
+          key=(await reply.json()).key;
+          if(!key)throw Error();
+          try{sessionStorage.setItem('desk',key)}catch{}
+          modal.close();modal.remove();resolve()
+        }catch{note.textContent='Check the code or restart the launcher for a new one.'}
+        finally{submit.disabled=false;code.value=''}
+      }
+    })
+  }
+  const access=new Promise(resolve=>window.addEventListener('DOMContentLoaded',()=>resolve(unlock()),{once:true}));
   const receive=event=>window.receive(event);
   const warn=text=>receive({kind:'sourceWarning',text});
   let revision=null, queue=Promise.resolve(), checking=false, job=null;
   async function send(body){
+    await access;
     if(body.action==='status'){
       if(checking)return;
       checking=true;

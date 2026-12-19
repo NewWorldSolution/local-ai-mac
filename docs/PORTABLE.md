@@ -4,6 +4,8 @@
 
 This preview opens in a current desktop browser. It needs Python 3.10 or later with SQLite support. It uses the Python standard library, so no additional Python packages are needed. You can use Help and manage projects without loading a model.
 
+When starting this source build, enter the terminal’s one-time code in the local tab within three minutes. The earlier preview ZIP uses a private address instead.
+
 ## Windows
 
 1. Install [Python for Windows](https://www.python.org/downloads/windows/) with the Python launcher. If you already have Python, check the version in Terminal with `py -3 --version` or `python --version`.
@@ -37,7 +39,7 @@ Search **Library** and pin up to six passages for precise questions. Otherwise t
 
 ## Stopping and storage
 
-- Keep the launcher address private. It contains a temporary key that grants access to the local workspace. Use one tab. Choose a trusted browser without extensions that read or send page content.
+- Keep the code private. Anyone who sees it before you use it could open the workspace on this computer. The browser keeps a temporary key in tab storage. Other software under the same account may read local records. Avoid shared accounts. Use one tab. Choose a trusted browser without extensions that read or send page content.
 - Save work before closing or reloading. Closing the tab ends its file access but leaves the local service running. Press **Ctrl+C** in the launcher terminal to stop it. Ollama runs separately.
 - Windows stores local records at `%LOCALAPPDATA%\LocalAIDesk\desk.sqlite3`. Linux uses `$XDG_DATA_HOME/LocalAIDesk/desk.sqlite3` or `~/.local/share/LocalAIDesk/desk.sqlite3` by default. Records are unencrypted. Use a private local account and a local data directory.
 - To back up, close the app and stop the launcher first. Copy the entire LocalAIDesk data folder to a secure location. Markdown exports go to your browser’s download destination.
@@ -48,7 +50,7 @@ Search **Library** and pin up to six passages for precise questions. Otherwise t
 | Symptom | Next step |
 | --- | --- |
 | Browser tab did not open | Use the full private address printed in the launcher window. A bookmark from a previous launch will not work. |
-| Nothing happens when I type | Use the address with the key. Check that the launcher is still running. Save or copy work before reloading. |
+| Nothing happens when I type | Enter the one-time code. Restart the launcher if it expired. Check that the launcher is still running. Save or copy work before reloading. |
 | No models | Start local Ollama. Confirm a local chat model is installed and use Refresh. Remote models and models without confirmed local weights cannot be used. |
 | Model already loaded | Wait until Ollama unloads it. The app avoids competing with other loaded models and requests immediate unload after each reply. |
 | Memory warning | End other jobs, choose a smaller model or reduce context. The app estimates system RAM from model size plus a reserve. It monitors available RAM and, on Linux, swap growth. The estimate does not guarantee a fit or measure GPU memory. |

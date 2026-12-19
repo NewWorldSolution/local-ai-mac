@@ -15,7 +15,7 @@ NewWorldSolution
 3. On Windows, double-click Start Windows.cmd.
    On Linux, open Terminal in this folder and run sh start-linux.sh
    Keep the terminal open. If the browser does not open, use the full private
-   address shown in the terminal. Do not share that address.
+   address shown in the terminal. Enter the one-time code in that tab within three minutes. Keep it private.
 
 4. In Settings, open This computer & local models, then click Refresh.
    Select a small local model and leave thinking at Model default.
