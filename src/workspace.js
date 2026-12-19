@@ -70,7 +70,7 @@ function createWorkspace(){
     const picks=d.picks.map(choiceForFile);
     if(picks.length!==1&&picks.length!==2)return;
     items.push({turns:[],picks,limits:restoredLimits(d.limits),draft:d.text,
-      project:validID(d.project)?d.project:'',autoEligible:prefs.automatic,recovered:true})
+      project:projects.has(d.project)?d.project:'',autoEligible:prefs.automatic,recovered:true})
   }
   function load(state){
     if(ready)return;
@@ -105,6 +105,7 @@ function createWorkspace(){
     }
     if(!selected.saved&&!selected.turns.length)selected.autoEligible=prefs.automatic;
     if((state.drafts||[]).length||projects.size)document.body.classList.remove('hide');
+    for(const entry of library.values())if(!projects.has(entry.project))entry.project='';
     writable=true;appearance();rail();drawControls();fit()
   }
   function workspaceState(){
@@ -195,7 +196,7 @@ function createWorkspace(){
     if(!writable){storageWarning('Projects are unavailable until the local workspace is loaded.');return}
     hideMenu();
     const p=create?null:project();
-    editing=p?.id||'';
+    editing=p?.id||'';$('#deleteProject').hidden=!editing;
     $('#projectTitle').textContent=p?'Manage project':'New project';
     $('#projectApply').textContent=p?'Save project':'Create project';
     $('#projectName').value=p?.name||'';$('#projectGuide').value=p?.guide||'';
@@ -519,8 +520,34 @@ function createWorkspace(){
     if(r.warning&&r.text.trim())add('continue','Continue','forward','Continue this partial answer in its own chat, without a new source search');
     meta.after(group)
   }
+  const removeOK=text=>confirm(text+' This cannot be undone. Backups may still hold copies.');
+  $('#deleteChat').onclick=()=>{
+    if(!selected.saved||selected.storing||busy||!writable)return;
+    const {id,name,updated}=selected.saved;
+    if(removeOK('Delete “'+name+'” and its draft?'))post({action:'deleteSession',id,previous:updated,confirmed:true})
+  };
+  $('#deleteProject').onclick=()=>{
+    const p=projects.get(editing);
+    if(!p||busy||saving.size||!removeOK('Delete project “'+p.name+'”, its tasks and instructions? Chats move to No project.'))return;
+    projects.delete(editing);agentDesk.dropProject(editing);sourceUI.dropProject(editing);
+    for(const entry of library.values())if(entry.project===editing)entry.project='';
+    for(const c of items)if(c.project===editing){
+      c.project='';if(c.saved)c.saved.project='';c.sourceIDs=[];c.pins=[];c.sourceTarget=null;agentDesk.moved(c)
+    }
+    activeProject='';projectBox.close();
+    post({action:'storeWorkspace',removal:true,projectID:editing,state:workspaceState()});drawControls();rail()
+  };
   function event(evt){
+    if(evt.maintenanceWarning)tip(evt.maintenanceWarning);
     switch(evt.kind){
+      case 'chatDeleted':{
+        const id=evt.id;searchKey='';searchHits=searchHits.filter(h=>h.id!==id);library.delete(id);unopenedDrafts.delete(id);
+        const current=selected.saved?.id===id;
+        items=items.filter(c=>c.saved?.id!==id);
+        if(current){saveBox.close();input.value='';start(false,false,scope())}
+        post({action:'storeWorkspace',removal:true,state:workspaceState()});
+        rail();if(findBox.open)renderSearch();break
+      }
       case 'workspaceLoaded':load(evt.state);break;
       case 'workspaceError':storageWarning(evt.text);tip(evt.text);break;
       case 'workspaceStored':break;
@@ -538,7 +565,7 @@ function createWorkspace(){
   for(const b of document.querySelectorAll('.sheet .dismiss'))b.onclick=()=>b.closest('dialog').close();
   for(const box of [projectBox,prefsBox,findBox,exportBox])box.addEventListener('close',()=>{if(empty())input.focus()});
   window.localAction=kind=>({search,settings,project:()=>manage(true),export:openExport})[kind]?.();
-  return {event,projectHeader,prepareSave,saveMeta,saved,openChat,scrollToHit,changedChoices,newProfile,guidance,meter,
+  return {link:id=>ready&&!projects.has(id)?'':id,event,projectHeader,prepareSave,saveMeta,saved,openChat,scrollToHit,changedChoices,newProfile,guidance,meter,
     beginRequest,endRequest,continuation,questionActions,answerActions,tip,scope,archive:()=>archive,automatic:()=>prefs.automatic,
     hasDraft:id=>unopenedDrafts.has(id)||items.some(c=>c.saved?.id===id&&(c===selected?input.value:c.draft)),
     projectName:()=>project()?.name||'',persist:()=>store(),writable:()=>writable,

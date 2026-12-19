@@ -402,6 +402,11 @@ function createSources(){
   window.localSources=kind=>kind==='library'?openPanel():openPicker(kind);
   window.canAddSources=()=>possible()?target():null;
   return {helpStatus:()=>({checked:picked().length,connected:visibleSources().length,pinned:pins().length}),
+    dropProject:id=>{
+      defaultsByProject.delete(id);
+      for(const [key,p] of targets)if(p===id)targets.delete(key);
+      for(const [key,set] of scopes)if(set.delete(id)&&!set.size){forget(key);post({action:'sourceRevoke',id:key})}
+    },
     chooseAgentFolders,folders:()=>visibleSources().filter(s=>s.folder),draw,event,projectSources,prepare,stopPreparing,pending:()=>!!preparing,blockReason,labels,renderRefs,
           clearWarning:()=>{if(problem)warning()}}
 }

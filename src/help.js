@@ -90,7 +90,7 @@ function createHelp(){
       page('save','Save and reopen a chat','Keep a conversation on this Mac so you can return to it later.',[
         'After a reply, press ⌘S, name the chat and choose its project. Later replies update that saved chat.',
         'Find it in the sidebar or search saved chats across projects with ⌘K. Check Archived if you cannot see it.',
-        'Use Manage to rename, move, pin or archive. Settings offers automatic saving and draft recovery separately.',
+        'Use Manage to rename, move, pin, archive or delete. Deleting a project keeps its chats under No project. Deletion cannot be undone. Backups and exports can retain copies. Settings offers automatic saving and draft recovery separately.',
         'Before quitting, save chats you want to keep. Copy unsent text if draft recovery is off. Reconnect any sources when you return.'
       ],{target:'search',links:['export','privacy','project'],tags:'find reopen missing session saved chat history draft recovery autosave settings archive search'}),
       page('export','Export an answer or chat','Use Copy for one answer. Use Export to make a local document from the conversation.',[

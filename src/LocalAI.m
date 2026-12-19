@@ -8,7 +8,7 @@
 #import <sys/stat.h>
 #import <fcntl.h>
 #import <unistd.h>
-@interface LocalDesk : NSObject<NSApplicationDelegate,WKScriptMessageHandler,WKNavigationDelegate>
+@interface LocalDesk : NSObject<NSApplicationDelegate,WKScriptMessageHandler,WKNavigationDelegate,WKUIDelegate>
 @property(strong) NSWindow *window;
 @property(strong) SourceLibrary *sources;
 @property(strong) WKWebView *web;
@@ -201,6 +201,16 @@
         if(!record){fail(@"This saved chat is missing or unreadable.");return;}
         [self sendEvent:@{@"kind":@"sessionOpened",@"record":record}];
         return;
+    }
+    if([act isEqual:@"deleteSession"]){
+        struct stat st;
+        NSDictionary *old=[self sessionRecord:file];
+        if(![d[@"confirmed"] isEqual:@YES]||![old[@"updated"] isEqual:d[@"previous"]]||
+           lstat(file.fileSystemRepresentation,&st)!=0||!S_ISREG(st.st_mode)||st.st_nlink!=1||
+           st.st_uid!=getuid()||unlink(file.fileSystemRepresentation)!=0){
+            fail(@"The chat changed or could not be deleted. Reopen and try again.");return;
+        }
+        [self sendEvent:@{@"kind":@"chatDeleted",@"id":key}];return;
     }
     if([act isEqual:@"showSession"]){
         if(![fm fileExistsAtPath:file.path]){fail(@"This saved file is missing.");return;}
@@ -488,7 +498,7 @@
     if([act isEqual:@"copy"] && [d[@"text"] isKindOfClass:NSString.class]){
         NSPasteboard *p=NSPasteboard.generalPasteboard;[p clearContents];[p setString:d[@"text"] forType:NSPasteboardTypeString];return;
     }
-    if([@[@"listSessions",@"openSession",@"saveSession",@"showSession"] containsObject:act]){
+    if([@[@"listSessions",@"openSession",@"saveSession",@"showSession",@"deleteSession"] containsObject:act]){
         if(!self.smoke)[self sessions:d];
         return;
     }
@@ -499,6 +509,12 @@
     if(!packet)return;
     [packet appendBytes:"\n" length:1];
     if(![self.input writeData:packet error:nil])[self unavailable];
+}
+- (void)webView:(WKWebView *)webView runJavaScriptConfirmPanelWithMessage:(NSString *)message initiatedByFrame:(WKFrameInfo *)frame completionHandler:(void (^)(BOOL))complete {
+    if(!frame.mainFrame||webView!=self.web||![frame.request.URL isEqual:self.startURL]||self.smoke||self.window.attachedSheet){complete(NO);return;}
+    NSAlert *prompt=[NSAlert new];prompt.messageText=message;
+    [prompt addButtonWithTitle:@"Cancel"];[prompt addButtonWithTitle:@"Delete"];
+    complete([prompt runModal]==NSAlertSecondButtonReturn);
 }
 - (void)webView:(WKWebView *)w decidePolicyForNavigationAction:(WKNavigationAction *)a decisionHandler:(void (^)(WKNavigationActionPolicy))handler {
     handler(a.targetFrame.mainFrame && [a.request.URL isEqual:self.startURL] ? WKNavigationActionPolicyAllow : WKNavigationActionPolicyCancel);
@@ -540,7 +556,7 @@
         };
         [view registerForDraggedTypes:[view.registeredDraggedTypes arrayByAddingObject:NSPasteboardTypeFileURL]];
     }
-    self.web.navigationDelegate=self;self.window.contentView=self.web;
+    self.web.UIDelegate=self;self.web.navigationDelegate=self;self.window.contentView=self.web;
     [self startWorker];
     self.startURL=[NSBundle.mainBundle URLForResource:@"index" withExtension:@"html"];
     [self.web loadFileURL:self.startURL allowingReadAccessToURL:self.startURL.URLByDeletingLastPathComponent];

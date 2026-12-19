@@ -330,6 +330,7 @@ function editSave(){
   const current=selected.saved,copy=!!selected.saveFailed;
   $('#saveTitle').textContent=copy?'Save a separate copy':current?'Manage saved chat':duo()?'Save comparison':'Save chat';
   $('#saveConfirm').textContent=current&&!copy?'Update':'Save';
+  $('#deleteChat').hidden=!current||copy;
   $('#reveal').hidden=!current;
   localDesk.prepareSave();nameField.value=titleOf(selected).slice(0,100);
   $('#saveConfirm').disabled=!nameField.value.trim();
@@ -354,7 +355,7 @@ function openStored(entry){
 }
 function sessionEvent(evt){
   if(evt.kind==='sessions'){
-    for(const entry of evt.items)library.set(entry.id,entry);
+    for(const entry of evt.items){entry.project=localDesk.link(entry.project);library.set(entry.id,entry)}
     if(evt.skipped)storageWarning('Some saved chats could not be read. Their files were left unchanged.');
     if(library.size)document.body.classList.remove('hide');
     rail();return true
@@ -363,7 +364,7 @@ function sessionEvent(evt){
     const id=opening;opening=null;
     if(!busy&&id&&evt.record?.id===id){
       try{
-        const chat=restoreChat(evt.record);
+        const chat=restoreChat(evt.record);chat.saved.project=chat.project=localDesk.link(chat.project);
         items.unshift(chat);auto=false;show(chat);storageWarning()
       }catch{storageWarning('This file cannot be reopened as a chat. The saved copy is unchanged.')}
     }

@@ -349,6 +349,11 @@ def records(db, body):
                 or not isinstance(state.get("settings"), dict)
                 or not isinstance(state.get("projects"), list) or not isinstance(state.get("drafts"), list)):
             raise Problem("Unable to save workspace.")
+        if row:
+            existing = {p["id"] for p in json.loads(row[1]).get("projects", [])}
+            removed = existing - {p["id"] for p in state["projects"]}
+            if removed and (body.get("removal") is not True or removed != {body.get("projectID")}):
+                raise Problem("Confirm project deletion before saving changes.")
         data = encode(state)
         if len(data) > LIMIT:
             raise Problem("The workspace reached 16 MB. Shorten stored instructions or drafts.")
@@ -379,6 +384,12 @@ def records(db, body):
         if not previous:
             raise Problem("Chat unavailable.")
         return dict(kind="sessionOpened", record=previous)
+    if action == "deleteSession":
+        if (body.get("confirmed") is not True or not previous
+                or previous.get("updated") != body.get("previous")):
+            raise Problem("Confirm deletion of the current saved revision.")
+        db.execute("DELETE FROM chats WHERE id=?", (key,))
+        return dict(kind="chatDeleted", id=key)
     if action != "saveSession":
         raise Problem("Unknown action.")
     if body.get("previous") != (previous or {}).get("updated"):
@@ -397,6 +408,7 @@ def records(db, body):
 def database():
     STORE.mkdir(parents=True, mode=0o700, exist_ok=True)
     conn = sqlite3.connect(STORE / "desk.sqlite3", timeout=8)
+    conn.execute("PRAGMA secure_delete=ON")
     conn.execute("CREATE TABLE IF NOT EXISTS workspace (id INTEGER PRIMARY KEY, rev INTEGER, data BLOB)")
     conn.execute("CREATE TABLE IF NOT EXISTS chats (id TEXT PRIMARY KEY, data BLOB)")
     return conn
@@ -422,7 +434,14 @@ def request(body):
         return dict(kind="stopping")
     try:
         with contextlib.closing(database()) as conn, conn:
-            return records(conn, body)
+            result = records(conn, body)
+            if action == "deleteSession" or (action == "storeWorkspace" and body.get("removal") is True):
+                conn.commit()
+                try:
+                    conn.execute("VACUUM")
+                except sqlite3.Error:
+                    result["maintenanceWarning"] = "Deletion saved. Database compaction could not finish."
+            return result
     except (Problem, sqlite3.Error, OSError, ValueError, KeyError, TypeError) as exc:
         text = str(exc) if isinstance(exc, Problem) else "Cannot read or save local data. Check storage."
         if action.endswith("Workspace"):

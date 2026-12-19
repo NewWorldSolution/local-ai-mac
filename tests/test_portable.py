@@ -12,3 +12,31 @@ class Portable(unittest.TestCase):
             expired=server.issue_code()
         with patch.object(server.time,'monotonic',return_value=181):
             self.assertIsNone(server.exchange(expired))
+    def test_removal(self):
+        import tempfile,contextlib
+        from pathlib import Path
+        statements=[]
+        with patch.object(server,'STORE',Path(tempfile.mkdtemp())):
+            real=server.database
+            def tracked():
+                db=real()
+                db.set_trace_callback(statements.append)
+                return db
+            with contextlib.closing(real()) as db:
+                self.assertEqual(db.execute('PRAGMA secure_delete').fetchone()[0],1)
+            with patch.object(server,'database',tracked):
+                cid='1'*32
+                record=dict(name='Fable',picks=[1],turns=[{'prompt':'Meadow','outputs':[]}])
+                item=server.request(dict(action='saveSession',id=cid,record=record))['item']
+                delete=dict(action='deleteSession',id=cid,previous=item['updated'])
+                self.assertEqual(server.request(delete)['kind'],'sessionError')
+                self.assertEqual(server.request(dict(delete,confirmed=True))['kind'],'chatDeleted')
+                self.assertFalse(server.request(dict(action='searchSessions',query='Meadow',key='test'))['results'])
+                state=dict(version=1,settings={},drafts=[],projects=[dict(id='fiction')])
+                req=dict(action='storeWorkspace',state=state,rev=0)
+                self.assertEqual(server.request(req)['rev'],1)
+                state['projects']=[]
+                req['rev']=1
+                self.assertEqual(server.request(req)['kind'],'workspaceError')
+                self.assertEqual(server.request(dict(req,removal=True,projectID='fiction'))['rev'],2)
+                self.assertEqual(statements.count('VACUUM'),2)

@@ -493,7 +493,7 @@ function createAgents(){
   field('Use').onclick=()=>save(false);field('Only').onclick=()=>save(true);
   function confirmRemoval(text,fn){
     const line=field('Confirm');line.hidden=false;
-    line.replaceChildren(el('span','',text),button('Cancel',()=>{line.hidden=true}),button('Remove',fn,'removeGuide'))
+    line.replaceChildren(el('span','',text+' This cannot be undone. Backups may still hold copies.'),button('Cancel',()=>{line.hidden=true}),button('Remove',fn,'removeGuide'))
   }
   field('Remove').onclick=()=>{
     if(!editing?.saved)return;
@@ -603,6 +603,6 @@ function createAgents(){
     strip.hidden=!strip.childElementCount
   }
   function draft(){drawActive();suggest()}
-  return {directory,helpText,locate,helpCommand,showRules:()=>open('rules','once'),restore,snapshot,transient,moved,choices,folderIDs,muteFolder,forgetFolder,folderAdded,draw,draft,keydown,event,
+  return {dropProject:id=>projects.delete(id),directory,helpText,locate,helpCommand,showRules:()=>open('rules','once'),restore,snapshot,transient,moved,choices,folderIDs,muteFolder,forgetFolder,folderAdded,draw,draft,keydown,event,
     complete,guidance,message,labelFor,blockReason}
 }

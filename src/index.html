@@ -101,7 +101,7 @@
     <p id="moveNote" hidden>Moving a chat keeps the transcript and its citations. It clears active sources and temporary instructions. Future questions will use the new project’s instructions.</p>
     <p id="saveDetails">Messages, replies, source names and locations, approved summaries and settings are saved as plain text in your Mac account. Later replies save automatically. Draft recovery is optional in Settings. File access and the search index end on quit.</p>
     <div class="limit-actions">
-      <button type="button" id="reveal">Show in Finder</button>
+      <button type="button" id="deleteChat">Delete chat…</button><button type="button" id="reveal">Show in Finder</button>
       <button type="button" id="cancelSave">Cancel</button>
       <button id="saveConfirm" type="submit">Save</button>
     </div>
@@ -158,7 +158,7 @@
     </details>
     <p>Project instructions and notes apply to every chat here. Choose Agents or Skills to add Markdown instructions for this project. Use Library to connect read-only sources until quit. Archived projects stay available in the project menu.</p>
     <p id="projectError" class="problem" role="alert"></p>
-    <div class="limit-actions"><button type="button" class="dismiss">Cancel</button><button id="projectApply" class="primary" type="submit">Create project</button></div>
+    <div class="limit-actions"><button type="button" class="dismiss">Cancel</button><button type="button" id="deleteProject">Delete project…</button><button id="projectApply" class="primary" type="submit">Create project</button></div>
   </form>
 </dialog>
 <dialog id="exportBox" class="sheet" aria-labelledby="exportTitle">
