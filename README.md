@@ -4,6 +4,8 @@
 
 Ask two models the same question, check the passages behind an answer and keep the result with your project. You choose which chats to save and which files the assistant can read. The app runs on your computer and uses models you install separately.
 
+**Public edition limits** — The Mac app has no OS sandbox for the worker or engine, no app-level encryption at rest and no hardened runtime. Selected launch restrictions do not isolate an entire process. The portable edition runs a local web server and stores records without app-level encryption. Use fictional or non-sensitive data.
+
 ## Choose a download
 
 | Platform | Download | What to do next |

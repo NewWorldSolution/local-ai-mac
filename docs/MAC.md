@@ -1,6 +1,6 @@
 # Local AI Mac
 
-A private macOS assistant for chatting with local models, comparing answers, reading selected documents and reusing project instructions.
+**Public edition limits** — The Mac app has no OS sandbox for the worker or engine, no app-level encryption at rest and no hardened runtime. Selected launch restrictions do not isolate an entire process. The portable edition runs a local web server and stores records without app-level encryption. Use fictional or non-sensitive data.
 
 [Download the Mac preview](https://github.com/NewWorldSolution/local-ai-mac/releases/tag/v1.8.0-preview.1) · [Device setup](#set-up-your-mac) · [Build from source](#build-from-source)
 

@@ -27,3 +27,12 @@ class Discovery(unittest.TestCase):
         self.assertEqual(worker.MODELS['4'][0],'Example')
         worker.optional_engines({})
         self.assertIsNone(worker.STRATA_PROFILE)
+    def test_public_limits(self):
+        import plistlib
+        root=Path(__file__).resolve().parents[1]
+        for doc in ('README.md','docs/MAC.md'):
+            text=(root/doc).read_text()
+            for item in ('no OS sandbox for the worker or engine','no app-level encryption at rest','no hardened runtime','runs a local web server'):
+                self.assertIn(item,text)
+        info=plistlib.loads((root/'src/Info.plist').read_bytes())
+        self.assertIn('NewWorldSolution',info['NSHumanReadableCopyright'])
