@@ -4,7 +4,7 @@
 
 This preview opens in a current desktop browser. It needs Python 3.10 or later with SQLite support. It uses the Python standard library, so no additional Python packages are needed. You can use Help and manage projects without loading a model.
 
-**Avoid the old portable ZIP from preview.2.** Its browser launch address included an access key that could appear in process arguments. Stop that launcher before using the corrected package. Keep your saved data. Preview.3 uses a one-time terminal code. Enter it in the local tab within three minutes.
+**Avoid the old portable ZIP from preview.2.** The file was named `Local-AI-Desk-Windows-Linux-preview.zip`. Its browser launch address included an access key that could appear in process arguments. Stop that launcher before using the corrected package. Keep your saved data. Preview.3 uses a one-time terminal code. Enter it in the local tab within three minutes.
 
 ## Windows
 

@@ -8,7 +8,7 @@ Ask two models the same question, check the passages behind an answer and keep t
 
 ## Choose a download
 
-**Avoid the old portable ZIP from preview.2.** Its browser launch address included an access key that could appear in process arguments. Stop that launcher before using the corrected package. Keep your saved data. Preview.3 uses a one-time terminal code.
+**Avoid the old portable ZIP from preview.2.** The file was named `Local-AI-Desk-Windows-Linux-preview.zip`. Its browser launch address included an access key that could appear in process arguments. Stop that launcher before using the corrected package. Keep your saved data. Preview.3 uses a one-time terminal code.
 
 [Preview 3 release notes](docs/RELEASE-1.8-preview.3.md). Download links below become available when the owner publishes the release.
 

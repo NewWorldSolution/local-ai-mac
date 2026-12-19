@@ -98,5 +98,9 @@ class Portable(unittest.TestCase):
                 self.assertIn(name,content)
                 self.assertIn('v1.8.0-preview.3',content)
                 self.assertNotIn('/v1.8.0-preview.2',content)
-        self.assertIn('Avoid the old portable ZIP',notes)
+        for content in [readme,notes,(package.ROOT/'docs/PORTABLE.md').read_text()]:
+            warning=next((line for line in content.splitlines() if 'Avoid the old portable ZIP' in line),'')
+            self.assertIn('preview.2',warning)
+            self.assertIn('Local-AI-Desk-Windows-Linux-preview.zip',warning)
+            self.assertNotIn(package.PACKAGE,warning)
         self.assertIn('Apple could not verify',(package.ROOT/'docs/MAC.md').read_text())
