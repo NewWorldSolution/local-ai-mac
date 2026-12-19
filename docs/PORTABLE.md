@@ -55,7 +55,7 @@ Search **Library** and pin up to six passages for precise questions. Otherwise t
 | Symptom | Next step |
 | --- | --- |
 | Browser tab did not open | Use the full private address printed in the launcher window. A bookmark from a previous launch will not work. |
-| Nothing happens when I type | Enter the one-time code. Restart the launcher if it expired. Check that the launcher is still running. Save or copy work before reloading. |
+| Nothing happens when I type | Enter the one-time code. Press Enter in the launcher for a fresh code if it expired. A rejected access key clears the tab’s stored key. Sign in again and retry any refused changes. Check that the launcher is still running. Save or copy work before reloading. |
 | No models | Start local Ollama. Confirm a local chat model is installed and use Refresh. Remote models and models without confirmed local weights cannot be used. |
 | Model already loaded | Wait until Ollama unloads it. The app avoids competing with other loaded models and requests immediate unload after each reply. |
 | Memory warning | End other jobs, choose a smaller model or reduce context. The app estimates system RAM from model size plus a reserve. It monitors available RAM and, on Linux, swap growth. The estimate does not guarantee a fit or measure GPU memory. |

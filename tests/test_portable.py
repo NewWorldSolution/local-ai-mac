@@ -12,6 +12,20 @@ class Portable(unittest.TestCase):
             expired=server.issue_code()
         with patch.object(server.time,'monotonic',return_value=181):
             self.assertIsNone(server.exchange(expired))
+    def test_launcher_enter(self):
+        old=server.issue_code()
+        inputs=iter(['ignore','','other'])
+        def read():
+            try:return next(inputs)
+            except StopIteration:raise EOFError
+        with patch('builtins.print') as output:
+            server.refresh_codes(read)
+            output.assert_called_once()
+            fresh=output.call_args.args[1]
+        self.assertIsNone(server.exchange(old))
+        self.assertEqual(server.exchange(fresh),server.TOKEN)
+        self.assertIsNone(server.exchange(fresh))
+
     def test_removal(self):
         import tempfile,contextlib
         from pathlib import Path

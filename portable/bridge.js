@@ -11,7 +11,7 @@
     label.textContent='Enter the one-time code from the Local AI terminal';
     code.type='password';code.autocomplete='off';code.spellcheck=false;code.required=true;
     submit.type='submit';submit.textContent='Open workspace';
-    note.textContent='The code expires after three minutes. Keep it private.';
+    note.textContent='Keep this code private. It expires in three minutes. Press Enter in the launcher for a new code.';
     label.append(code);form.append(label,note,submit);modal.append(form);document.body.append(modal);
     modal.oncancel=e=>e.preventDefault();modal.showModal();code.focus();
     await new Promise(resolve=>{
@@ -25,16 +25,25 @@
           if(!key)throw Error();
           try{sessionStorage.setItem('desk',key)}catch{}
           modal.close();modal.remove();resolve()
-        }catch{note.textContent='Check the code or restart the launcher for a new one.'}
+        }catch{note.textContent='Check the code or press Enter in the launcher for a fresh one.'}
         finally{submit.disabled=false;code.value=''}
       }
     })
   }
-  const access=new Promise(resolve=>window.addEventListener('DOMContentLoaded',()=>resolve(unlock()),{once:true}));
+  function reconnect(previous){
+    // Share a single prompt, including when several startup reads are refused.
+    if(key===previous && previous){
+      key='';
+      try{sessionStorage.removeItem('desk')}catch{}
+      access=unlock()
+    }
+    return access
+  }
+  let access=new Promise(resolve=>window.addEventListener('DOMContentLoaded',()=>resolve(unlock()),{once:true}));
   const receive=event=>window.receive(event);
   const warn=text=>receive({kind:'sourceWarning',text});
   let revision=null, queue=Promise.resolve(), checking=false, job=null;
-  async function send(body){
+  async function send(body,retried=false){
     await access;
     if(body.action==='status'){
       if(checking)return;
@@ -42,8 +51,18 @@
     }
     try{
       if(body.action==='storeWorkspace')body.rev=revision;
+      const previous=key;
       const response=await fetch('/api',{method:'POST',credentials:'omit',redirect:'error',
         headers:{'Content-Type':'application/json','X-Desk-Key':key||''},body:JSON.stringify(body)});
+      if(response.status===403){
+        await reconnect(previous);
+        // Only replay rejected reads. Never replay a delete, save or model job.
+        if(!retried&&['loadWorkspace','listSessions','status'].includes(body.action)){
+          if(body.action==='status')checking=false;
+          return await send(body,true)
+        }
+        throw Error('reconnected')
+      }
       if(!response.ok)throw Error('Local request failed');
       if(body.action==='run'){
         const reader=response.body.getReader(),decoder=new TextDecoder();
@@ -70,12 +89,14 @@
         if(event.kind==='workspaceStored'&&body.removal)event.projectID=body.projectID;
         if(event.kind!=='stopping')receive(event);
       }
-    }catch{
-      const text='Connection lost. Copy unsaved work and reopen the address in the launcher window.';
+    }catch(error){
+      const text=error.message==='reconnected'?'Access renewed. The previous request was refused. Check your work and try again.':'Connection lost. Copy unsaved work and reopen the address in the launcher window.';
       if(body.action.endsWith('Workspace'))receive({kind:'workspaceError',text});
       else if(body.action.endsWith('Session')||body.action.endsWith('Sessions'))
         receive({kind:'sessionError',text,action:body.action,id:body.id});
-      else receive({kind:'offline',text});
+      else if(body.action==='run'&&error.message==='reconnected'){
+        job=null;receive({kind:'error',text});receive({kind:'done'})
+      }else receive({kind:'offline',text});
     }finally{if(body.action==='status')checking=false}
   }
 
@@ -298,6 +319,7 @@
   window.portableTopics=pages=>{
     const change=(id,fields)=>Object.assign(pages.find(p=>p.id===id),fields);
     change('setup',{title:'Set up Windows or Linux',why:'Keep the launcher window open while you use the app.',steps:[
+      'Press Enter in the launcher for a fresh code. If access expires, enter the new code and retry unsaved work.',
       'Start Ollama locally with cloud features disabled and at least one local chat model installed. The app does not download weights.',
       'Open Settings → This computer & local models and click Refresh. A model already loaded by another session can block a new request.',
       'Choose a small local model. Use Model default and 8K context to begin. Enable Remember model in Settings to keep that choice.',

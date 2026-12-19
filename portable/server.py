@@ -583,6 +583,20 @@ class Handler(BaseHTTPRequestHandler):
             pass
 
 
+def print_code():
+    print("One-time code (3 minutes). Enter only in that tab:", issue_code(), flush=True)
+
+
+def refresh_codes(read=input):
+    # EOF ends this helper, not the existing local service.
+    while True:
+        try:
+            if read() == "":
+                print_code()
+        except (EOFError, OSError, ValueError):
+            return
+
+
 def main():
     if not WINDOWS and not sys.platform.startswith("linux"):
         sys.exit("This launcher is for Windows and Linux. Use the native app on macOS.")
@@ -595,7 +609,10 @@ def main():
         print("Local AI Desk is running. Keep this window open. Press Ctrl+C to stop.")
         print("If the browser did not open, use this private address on this computer only.")
         print(url)
-        print("One-time code (3 minutes). Enter only in that tab:", issue_code(), flush=True)
+        print_code()
+        if sys.stdin and sys.stdin.isatty():
+            print("Press Enter here for a fresh code. This replaces any unused code.", flush=True)
+            threading.Thread(target=refresh_codes, daemon=True).start()
         threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()
         try:
             httpd.serve_forever()
