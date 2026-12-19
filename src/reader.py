@@ -410,7 +410,7 @@ class Grant:
     def info(self):
         return dict(id=self.key, revision=self.revision, name=self.name, folder=self.folder,
                     path=self.path, state=self.state, files=len(self.docs), skipped=sum(self.skipped.values()),
-                    reasons=' · '.join(f'{k} ({v})' for k,v in self.skipped.most_common(8)),
+                    reasons=' · '.join(f'{k} ({v:,})' for k,v in self.skipped.most_common(8)),
                     message=self.reason)
 
     def close(self):

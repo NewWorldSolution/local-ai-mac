@@ -144,6 +144,10 @@
     const files=group.filter(allowed);
     return {selected:files.slice(0,2000),filtered:group.length-files.length,capped:Math.max(0,files.length-2000)}
   }
+  function selectionCounts(total,filtered,capped,unreadable){
+    const fmt=n=>n.toLocaleString('en-US');
+    return fmt(total)+' selected · '+fmt(filtered)+' filtered · '+fmt(capped)+' over the file cap · '+fmt(unreadable)+' unreadable or over the memory limit'
+  }
   function chunks(text,id,revision,name,base){
     const parts=[];
     let line=1;
@@ -192,7 +196,7 @@
       if(!library.has(id))continue;
       source.state=source.files?'ready':'empty';
       source.skipped=group.length-source.files;
-      source.message=group.length+' selected · '+filtered+' filtered · '+capped+' over the file cap · '+(selected.length-source.files)+' unreadable or over the memory limit';
+      source.message=selectionCounts(group.length,filtered,capped,selected.length-source.files);
       if(source.skipped)source.reasons='Check the file type, UTF-8 encoding and size. Hidden, sensitive and build filenames are filtered. See limits below.';
       receive({kind:'sourceUpdate',source});
     }

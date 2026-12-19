@@ -10,7 +10,7 @@ function createSources(){
   const picked=()=>ids().filter(id=>inProject(id)).map(id=>sources.get(id)).filter(Boolean);
   const same=(a,b)=>a.id===b.id&&a.key===b.key&&a.revision===b.revision;
   const working=s=>s.state==='reading'||s.state==='queued';
-  const count=(n,label)=>n+' '+label+(n===1?'':'s');
+  const count=(n,label)=>n.toLocaleString('en-US')+' '+label+(n===1?'':'s');
   const possible=()=>!busy&&!opening&&(!document.querySelector('dialog[open]')||panel.open);
   const targets=new Map(),scopes=new Map(),defaultsByProject=new Map();
   function target(){
@@ -101,7 +101,7 @@ function createSources(){
     if(s.state==='queued')return 'Waiting to index…';
     const parts=[s.state==='reading'?'Indexing…':s.state==='ready'?'Ready':'Unavailable'];
     if(s.files)parts.push(count(s.files,'file'));
-    if(s.skipped)parts.push(s.skipped+' skipped');
+    if(s.skipped)parts.push(s.skipped.toLocaleString('en-US')+' skipped');
     if(s.message)parts.push(s.message);
     return parts.join(' · ')
   }
