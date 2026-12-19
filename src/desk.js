@@ -38,7 +38,7 @@ const modes=id=>id==='4'?['off','low','medium','high']:['auto','off','on'];
 const label=mode=>mode==='auto'?'Model default':mode==='off'?'Thinking off':mode==='on'?'Thinking on':mode[0].toUpperCase()+mode.slice(1)+' thinking';
 const models=Object.assign(Object.create(null),{none:['Choose model','Ollama']});
 function registerModel(id,info){
-  if(typeof id!=='string'||!(id==='4'||id==='none'||/^model:[A-Za-z0-9._+/-]+:[A-Za-z0-9._+-]+$/.test(id)))throw Error('Unknown model ID');
+  if(typeof id!=='string'||!(id==='4'||id==='none'||/^model:(?:[A-Za-z0-9._-]+:[0-9]{1,5}\/)?[A-Za-z0-9._+/-]+:[A-Za-z0-9._+-]+$/.test(id)))throw Error('Unknown model ID');
   if(info)models[id]=[info.name,info.engine];
   else if(!models[id])models[id]=id==='4'?['Strata profile','Strata']:[id.slice(6),'Ollama']
 }

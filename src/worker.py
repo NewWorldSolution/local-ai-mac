@@ -26,6 +26,27 @@ MODELS={}
 MANIFESTS={}
 # Use stable IDs so a saved conversation can never silently switch models
 # when the user adds or removes a local installation.
+def local_version(data):
+    version=data.get('version') if isinstance(data,dict) else None
+    if not isinstance(version,str) or not re.fullmatch(r'\d+\.\d+\.\d+(?:[-+][\w.+-]+)?',version):
+        raise RuntimeError('Cannot confirm the local Ollama version. No model request sent.')
+    return version
+
+def chat_manifest(path,tag):
+    try:
+        data=json.loads(path.read_bytes())
+        if not isinstance(data,dict) or data.get('remote_host') or data.get('remote_model'):return False
+        config={}
+        if data.get('config'):
+            source=blob_path(data['config'])
+            if source.is_file() and source.resolve()==source and source.stat().st_size<=1048576:
+                config=json.loads(source.read_bytes())
+        caps=config.get('capabilities') or data.get('capabilities')
+        if caps:return 'completion' in caps
+        text=tag+':'+str(config.get('model_family',''))+':'+str(config.get('model_type',''))
+        return not re.search(r'embed|(?:^|[/_.:-])(?:bge|bert|nomic-bert|e5|minilm|gte|rerank)(?:[/_.:-]|$)',text,re.I)
+    except (ValueError,TypeError,RuntimeError,OSError,AttributeError):return False
+
 def discover():
     global M
     MODELS.clear()
@@ -43,15 +64,18 @@ def discover():
         if not isinstance(llama,list) or not all(isinstance(x,str) for x in llama):raise ValueError()
     except (ValueError,TypeError,OSError,RuntimeError):
         return 'Check Device.json in Application Support → Local AI Mac, then refresh.'
-    root=M/'manifests/registry.ollama.ai'
+    root=M/'manifests'
     try:
-        for path in sorted(root.glob('*/*/*')):
-            namespace,group,key=path.relative_to(root).parts
+        for path in sorted(root.glob('*/*/*/*')):
+            registry,namespace,group,key=path.relative_to(root).parts
+            if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*(?::[0-9]{1,5})?',registry):continue
+            if path.resolve()!=root.resolve()/path.relative_to(root):continue
             if (not all(re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.+-]{0,127}',v) for v in (namespace,group,key))
                     or not path.is_file() or path.is_symlink() or path.stat().st_size>1048576):
                 continue
             tag=('' if namespace=='library' else namespace+'/')+group+':'+key
-            if tag.lower().endswith(('-cloud',':cloud')):continue
+            if registry!='registry.ollama.ai':tag=registry+'/'+namespace+'/'+group+':'+key
+            if tag.lower().endswith(('-cloud',':cloud')) or not chat_manifest(path,tag):continue
             i='model:'+tag
             MODELS[i]=(tag,tag,'llama-server' if tag in llama else 'Ollama')
             MANIFESTS[i]=path
@@ -296,7 +320,7 @@ def configure(i,mode,path,tmp,port,token,ctx=CTX):
         # same local-only outbound policy used by the alternate runtime.
         policy=MAG_PROFILE+' (deny file-write* (subpath (param "MODEL_ROOT")))'
         return [str(MAG_SANDBOX),'-D','MODEL_ROOT='+str(M.resolve()),'-p',policy,
-                str(O),'serve'],env,tmp,'/api/tags'
+                str(O),'serve'],env,tmp,'/api/version'
     if MODELS[i][2]=='llama-server':
         env['LLAMA_API_KEY']=token
         cmd=[str(LL),'-m',str(path),'--alias',tag,'--offline','--parallel','1','--host','127.0.0.1','--port',str(port),
@@ -462,6 +486,10 @@ def run_model(i,mode,history,send,cancel,engine='default',ctx=CTX,output=OUTPUT)
                     resp=con.getresponse()
                     raw=resp.read()
                     if resp.status==200:
+                        if not mag and ollama(i) and route=='/api/version':
+                            local_version(json.loads(raw))
+                            route='/api/tags'
+                            continue
                         if not mag and ollama(i) and MODELS[i][1] not in [x['name'] for x in json.loads(raw)['models']]:
                             raise RuntimeError('That local model was not found. No download was started.')
                         break
@@ -556,10 +584,10 @@ def run(request,cancel,emit):
                 def send(kind,**kwargs):emit(kind,index=n,**kwargs)
                 try:
                     if n:
-                        send('phase',text='Waiting for memory')
-                        for _ in range(10):
+                        send('phase',text='Waiting for memory after the first model')
+                        for _ in range(60):
                             if cancel.wait(.5):return
-                            if not already_running() and available()>=package(c['id'])[0]+extra_room(ctx):break
+                            if not already_running() and pressure()[0]==1 and available()>=package(c['id'])[0]+extra_room(ctx):break
                     seconds,warning=run_model(c['id'],c['mode'],history,send,cancel,c.get('engine','default'),ctx,output)
                     send('result',seconds=seconds,warning=warning)
                 except Cancelled:return

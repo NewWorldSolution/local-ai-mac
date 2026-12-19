@@ -113,6 +113,22 @@ def remote(obj):
     return any(obj.get(k) for k in ("remote_host", "remote_model", "remoteHost", "remoteModel"))
 
 
+def check_version():
+    version = local_api("version").get("version")
+    if not isinstance(version, str) or not re.fullmatch(r"\d+\.\d+\.\d+(?:[-+][\w.+-]+)?", version):
+        raise Problem("Cannot confirm the local Ollama version. Check the service and refresh.")
+    return version
+
+
+def chat_candidate(row):
+    caps = row.get("capabilities")
+    if caps:
+        return "completion" in caps
+    family = (row.get("details") or {}).get("family", "")
+    return not re.search(r"embed|(?:^|[/_.:-])(?:bge|bert|nomic-bert|e5|minilm|gte|rerank)(?:[/_.:-]|$)",
+                         row.get("name", "") + ":" + family, re.I)
+
+
 def status():
     state = dict(kind="status", models={}, room=0, total=0, magnitude=False, conflict="",
                  modelDirectory="Local Ollama · 127.0.0.1:11434", ollamaReady=False, setup="")
@@ -123,12 +139,13 @@ def status():
         state["setup"] = "Could not read available memory on this computer."
         return state
     try:
+        state["ollamaVersion"] = check_version()
         rows = local_api("tags")["models"]
         state["ollamaReady"] = True
         for row in rows:
             name = row.get("name", "")
             size = row.get("size", 0)
-            if (not TAG.fullmatch(name) or len(name) > 250 or remote(row) or
+            if (not chat_candidate(row) or not TAG.fullmatch(name) or len(name) > 250 or remote(row) or
                     "cloud" in name.lower().split(":")[-1] or type(size) is not int or size <= 0):
                 continue
             need = size / 2**30 + 3
@@ -140,7 +157,9 @@ def status():
             state["setup"] = "No local models found. Install a chat model in Ollama, then click Refresh."
         if local_api("ps").get("models"):
             state["conflict"] = "Ollama has a model loaded. Wait for it to unload or stop it in Ollama, then refresh."
-    except (Problem, OSError, ValueError, TypeError, KeyError, AttributeError, http.client.HTTPException):
+    except Problem as exc:
+        state["setup"] = str(exc)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, http.client.HTTPException):
         state["setup"] = "Start Ollama locally on port 11434, then click Refresh. Help works offline."
     return state
 
@@ -173,9 +192,15 @@ def infer(choice, messages, ctx, output, send, first):
     # The preceding request asked for immediate unload. Allow the local
     # service a short interval to finish before starting the second side.
     if not first:
-        for _ in range(10):
-            if not current["conflict"] or CANCEL.wait(0.5):
+        send("phase", text="Waiting for memory after the first model")
+        for _ in range(60):
+            info = current["models"].get(choice.get("id"))
+            if current["setup"] or not info:
                 break
+            if not current["conflict"] and info["extendedFits" if ctx == 16384 else "fits"]:
+                break
+            if CANCEL.wait(0.5):
+                return
             current = status()
     if CANCEL.is_set():
         return
@@ -188,6 +213,7 @@ def infer(choice, messages, ctx, output, send, first):
     if not model["extendedFits" if ctx == 16384 else "fits"]:
         raise Problem("Insufficient free RAM. Choose a smaller model or lower context.")
     name = model["name"]
+    check_version()
     info = local_api("show", {"model": name})
     if remote(info) or not info.get("model_info"):
         raise Problem("Local weights could not be confirmed. Choose another installed model.")
@@ -197,6 +223,7 @@ def infer(choice, messages, ctx, output, send, first):
                    options=dict(num_ctx=ctx, num_predict=output))
     if mode != "auto":
         payload["think"] = mode == "on"
+    check_version()
     _, _, initial_swap = memory()
     conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=420)
     finished = threading.Event()

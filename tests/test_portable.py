@@ -46,3 +46,15 @@ class Portable(unittest.TestCase):
         self.assertIn('2026 NewWorldSolution',(package.ROOT/'LICENSE').read_text())
         for file,name in [('MAC.md','Gatekeeper'),('PORTABLE.md','SmartScreen'),('PORTABLE.md','LocalCache')]:
             self.assertIn(name,(package.ROOT/'docs'/file).read_text())
+    def test_version_gate(self):
+        with patch.object(server,'memory',return_value=(10,5,0)),patch.object(server,'local_api',return_value={'version':'unknown'}) as api:
+            self.assertIn('version',server.status()['setup'])
+            api.assert_called_once_with('version')
+        self.assertFalse(server.chat_candidate(dict(name='example:small',capabilities=['embedding'])))
+    def test_compare_wait(self):
+        states=[dict(conflict='busy',setup='',models={'example':{'fits':False}})]*13+[dict(conflict='',setup='done',models={})]
+        phases=[]
+        with patch.object(server,'status',side_effect=states),patch.object(server.CANCEL,'wait',return_value=False):
+            with self.assertRaisesRegex(server.Problem,'done'):
+                server.infer({'id':'example'},[],8192,2048,lambda kind,**data:phases.append(data['text']),False)
+        self.assertTrue(any('Waiting' in text for text in phases))
