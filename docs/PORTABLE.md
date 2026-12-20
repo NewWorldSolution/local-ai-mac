@@ -2,11 +2,11 @@
 
 **Public edition limits** — The Mac app has no OS sandbox for the worker or engine, no app-level encryption at rest and no hardened runtime. Selected launch restrictions do not isolate an entire process. The portable edition runs a local web server and stores records without app-level encryption. Use fictional or non-sensitive data.
 
-[Download the shared ZIP](https://github.com/NewWorldSolution/local-ai-mac/releases/download/v1.8.0-preview.3/Local-AI-Desk-Windows-Linux-1.8-preview.3.zip)
+[Download the source ZIP](https://github.com/NewWorldSolution/local-ai-mac/archive/refs/heads/main.zip) and extract it. Run the launcher from the folder containing the README. `Local-AI-Desk-Windows-Linux-1.8-preview.3.zip` is the planned package name for `v1.8.0-preview.3`.
 
 This preview opens in a current desktop browser. It needs Python 3.10 or later with SQLite support. It uses the Python standard library, so no additional Python packages are needed. You can use Help and manage projects without loading a model.
 
-**Avoid the old portable ZIP from preview.2.** The file was named `Local-AI-Desk-Windows-Linux-preview.zip`. Its browser launch address included an access key that could appear in process arguments. Stop that launcher before using the corrected package. Keep your saved data. Preview.3 uses a one-time terminal code. Enter it in the local tab within three minutes.
+**Avoid the old portable ZIP from preview.2.** The file was named `Local-AI-Desk-Windows-Linux-preview.zip`. Its browser launch address included an access key that could appear in process arguments. Stop that launcher before using the current source. Keep your saved data. Preview.3 uses a one-time terminal code. Enter it in the local tab within three minutes.
 
 ## Windows
 
@@ -18,7 +18,7 @@ This preview opens in a current desktop browser. It needs Python 3.10 or later w
 
 ### If SmartScreen warns you
 
-Verify the release source and checksum. For an unfamiliar-app warning, **More info** may show the publisher and a **Run anyway** option. Proceed only if you trust this specific file and your device policy allows it. Stop for malware warnings. Leave SmartScreen enabled. See [Microsoft’s reputation guidance](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation).
+Review the source before running the launcher. For a packaged build, check the release and its published checksum first. For an unfamiliar-app warning, **More info** may show the publisher and a **Run anyway** option. Proceed only if you trust this specific file and your device policy allows it. Stop for malware warnings. Leave SmartScreen enabled. See [Microsoft’s reputation guidance](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation).
 
 ## Linux
 

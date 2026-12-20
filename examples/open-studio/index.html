@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wuNTBMXrEIPboap/iIqkBQDHK3I/OIBK+9xiyi6PZkI='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Open Studio · Local AI Desk</title>
+<style>
+* { box-sizing: border-box }
+body {
+  margin: 0; color: #242135; background: #f7f6fc;
+  font: 1rem/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums;
+}
+main { width: min(94%, 960px); margin: clamp(20px, 5vh, 68px) auto }
+header, .brand, .row, .legend, .host { display: flex; align-items: center; gap: 12px }
+header, .row { justify-content: space-between }
+header { padding: 0 4px 20px; border-bottom: 1px solid #dad8e5 }
+.brand { font-weight: 720; letter-spacing: -.025em; font-size: 1.1rem; gap: 8px }
+.tag, .kicker { font-size: .75rem; font-weight: 730; letter-spacing: .1em; text-transform: uppercase }
+.tag { color: #5544be }
+h1 { margin: 30px 0 6px; font-size: clamp(2.1rem, 5vw, 3.2rem); line-height: 1.08; letter-spacing: -.055em }
+p { margin: 0 }
+.intro, footer { color: #605e73 }
+.layout { display: grid; grid-template-columns: 1fr 1.08fr; margin-top: 26px; gap: 18px }
+section { padding: clamp(22px, 3.1vw, 34px); border-radius: 24px }
+.inputs { background: white; border: 1px solid #e4e1f1 }
+button {
+  background: #f0edff; color: #4634ad; border: 0; padding: 9px 16px;
+  font: 650 .9rem system-ui; cursor: pointer; border-radius: 24px;
+}
+button:hover { background: #e4dfff }
+:focus-visible { outline: 3px solid #826af0; outline-offset: 4px }
+h2 { font-size: 1.2rem; margin: 0; letter-spacing: -.03em }
+.controls { margin-top: 18px }
+output { color: #543dd2; font-size: 2rem; font-weight: 700 }
+input { accent-color: #5c43da; cursor: pointer }
+input[type=range] { width: 100%; margin: 0; height: 32px }
+.host { cursor: pointer; margin: 10px 0 22px; font-weight: 600 }
+input[type=checkbox] { width: 21px; height: 21px; flex: none; margin: 0 }
+.note { border-top: 1px solid #ebe9f2; padding-top: 13px; margin-top: 13px; font-size: .94rem }
+.note b { font: 650 .83rem ui-monospace, monospace; color: #5842c2 }
+.note p { margin-top: 4px }
+.result { background: #201d38; color: white; display: flex; flex-direction: column }
+.kicker { color: #c3b9ff; margin: 5px 0 9px }
+.totals { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap }
+.totals b { line-height: 1.05; font-size: clamp(2.6rem, 6vw, 3.7rem); letter-spacing: -.055em; color: #98efd7 }
+.totals b + b { color: #ffce84; margin-left: 12px }
+#seats { display: grid; grid-template-columns: repeat(10, 1fr); gap: 7px; margin: 24px 0 14px }
+#seats i, .legend i { background: #98efd7; height: 16px; border-radius: 4px }
+#seats .open, .legend .open { background: #8c81ce }
+#seats .held, .legend .held { background: transparent; border: 1px solid #87809f }
+.legend { flex-wrap: wrap; font-size: .81rem; color: #eeeafb; gap: 5px 16px }
+.legend i { display: inline-block; vertical-align: middle; margin-right: 5px; width: 12px; height: 12px }
+#reason { margin-top: 22px; line-height: 1.5; min-height: 4.5em }
+footer { margin: 20px 4px; font-size: .9rem }
+@media (max-width: 760px) {
+  main { width: min(92%, 490px) }
+  .layout { grid-template-columns: 1fr }
+  .tag { font-size: .66rem; letter-spacing: .06em }
+  .brand { font-size: 1rem }
+  .totals b + b { margin-left: 3px }
+  #seats { gap: 5px }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg width="35" height="35" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M12 56 50 76 88 56V68L50 88 12 68Z" fill="#4532b2"/>
+        <path d="M12 39 50 59 88 39V51L50 71 12 51Z" fill="#6753db"/>
+        <path d="M12 29 50 9 88 29 50 49Z" fill="#8976fa"/>
+        <path d="M50 18Q52 27 62 29Q52 31 50 40Q48 31 38 29Q48 27 50 18Z" fill="white"/>
+      </svg>
+      Local AI Desk
+    </div>
+    <span class="tag">Fictional example</span>
+  </header>
+  <h1>Friday Open Studio</h1>
+  <p class="intro">Can everyone attend? Change the guest count or confirm a third host to see which limit applies.</p>
+  <noscript>Enable JavaScript to try the calculator. With 48 requests and two hosts, 40 can attend and 8 must wait.</noscript>
+  <div class="layout">
+    <section class="inputs" aria-labelledby="plan">
+      <div class="row"><h2 id="plan">Plan the workshop</h2><button id="reset" type="button">Reset</button></div>
+      <div class="row controls">
+        <label for="requests">Guest requests</label><output id="count" for="requests">48</output>
+      </div>
+      <input id="requests" type="range" min="1" max="72" value="48">
+      <label class="host"><input id="third" type="checkbox">Third host confirmed</label>
+      <div class="note"><b>room.md</b><p>The workshop has 60 guest seats. Hosts use a separate desk.</p></div>
+      <div class="note"><b>hosts.md</b><p>Two hosts are confirmed. A third has been invited. Each confirmed host can cover up to 20 guests.</p></div>
+    </section>
+    <section class="result" aria-labelledby="decision">
+      <h2 class="kicker" id="decision">Guest list</h2>
+      <div role="status" aria-atomic="true">
+        <div class="totals"><b id="admit"></b> confirmed <b id="wait"></b> waiting</div>
+        <div id="seats" aria-hidden="true"></div>
+        <div class="legend" aria-hidden="true">
+          <span><i></i>Booked</span><span><i class="open"></i>Available</span><span><i class="held"></i>Needs host</span>
+        </div>
+        <p id="reason"></p>
+      </div>
+    </section>
+  </div>
+  <footer><strong>Check your model’s answer.</strong> This calculator uses the two rules above. It runs in your browser without a model, a connection or saved data.</footer>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const requests = byId('requests');
+const third = byId('third');
+const seats = Array.from({length: 60}, () => byId('seats').appendChild(document.createElement('i')));
+
+function render() {
+  const guests = Number(requests.value);
+  const hosts = third.checked ? 3 : 2;
+  const capacity = Math.min(seats.length, hosts * 20);
+  const admitted = Math.min(guests, capacity);
+  byId('count').textContent = guests;
+  byId('admit').textContent = admitted;
+  byId('wait').textContent = guests - admitted;
+  seats.forEach((seat, i) => {
+    seat.className = i < admitted ? 'booked' : i < capacity ? 'open' : 'held';
+  });
+  const limit = third.checked
+    ? 'That matches the room’s 60 seats.'
+    : 'The other 20 seats need a third host.';
+  byId('reason').textContent = hosts + ' hosts × 20 guests = ' + capacity + ' places. ' +
+    limit + ' Available now: ' + (capacity - admitted) + '.';
+}
+
+requests.addEventListener('input', render);
+third.addEventListener('change', render);
+byId('reset').addEventListener('click', () => {
+  requests.value = requests.defaultValue;
+  third.checked = false;
+  render();
+});
+render();
+</script>
+</body>
+</html>

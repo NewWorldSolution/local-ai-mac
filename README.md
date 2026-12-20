@@ -2,25 +2,39 @@
 <h1 align="center">Local AI Desk</h1>
 <p align="center">A local workspace for questions, document review and project decisions.<br>Built by <a href="https://github.com/NewWorldSolution">NewWorldSolution</a> · Preview 1.8</p>
 
-Ask two models the same question, check the passages behind an answer and keep the result with your project. You choose which chats to save and which files the assistant can read. The app runs on your computer and uses models you install separately.
+[Download the source ZIP](https://github.com/NewWorldSolution/local-ai-mac/archive/refs/heads/main.zip) · [Try the example](examples/open-studio/) · [Explore the design](docs/ARCHITECTURE.md) · [MIT License](LICENSE)
+
+Local AI Desk helps you check an answer against your own documents. Attach two files, choose which passages the model sees, then compare answers side by side. Keep the decision in a project with its notes, tasks and saved conversations.
+
+## Try it without a model
+
+[![Fictional workshop example. The room has 60 seats but two hosts can cover only 40 of the 48 guests. Eight must wait.](examples/open-studio/preview.svg)](examples/open-studio/)
+
+**Can all 48 guests come to Open Studio?** One note gives the room size. The other sets a limit per host. Check whether your model notices both limits.
+
+1. Extract the [source ZIP](https://github.com/NewWorldSolution/local-ai-mac/archive/refs/heads/main.zip) and open `examples/open-studio/index.html` in your browser. This standalone calculator needs no installation, account or model.
+2. Confirm the third host or change the number of guests. Watch how many places become available.
+3. [Give the two notes to a local model](examples/open-studio/#ask-your-own-model). Compare its answer and citations with the calculation. The calculator shows the expected result, independent of any model.
+
+## Run Local AI Desk
 
 **Public edition limits** — The Mac app has no OS sandbox for the worker or engine, no app-level encryption at rest and no hardened runtime. Selected launch restrictions do not isolate an entire process. The portable edition runs a local web server and stores records without app-level encryption. Use fictional or non-sensitive data.
 
-## Choose a download
+**Avoid the old portable ZIP from preview.2.** The file was named `Local-AI-Desk-Windows-Linux-preview.zip`. Its browser launch address included an access key that could appear in process arguments. Stop that launcher before using the current source. Keep your saved data. Preview.3 uses a one-time terminal code.
 
-**Avoid the old portable ZIP from preview.2.** The file was named `Local-AI-Desk-Windows-Linux-preview.zip`. Its browser launch address included an access key that could appear in process arguments. Stop that launcher before using the corrected package. Keep your saved data. Preview.3 uses a one-time terminal code.
+Use the extracted source above, or clone the public project with `git clone https://github.com/NewWorldSolution/local-ai-mac.git`. Start in the folder containing this README.
 
-[Preview 3 release notes](docs/RELEASE-1.8-preview.3.md). Download links below become available when the owner publishes the release.
-
-| Platform | Download | What to do next |
+| Platform | Requirements | Start from source |
 | --- | --- | --- |
-| macOS 14+ | [Mac app ZIP][mac] | [Set up the native app](docs/MAC.md) on Apple silicon or Intel. |
-| Windows | [Windows & Linux ZIP][desktop] | Extract all files, then open **Start Windows.cmd**. [Windows setup](docs/PORTABLE.md#windows) |
-| Linux | [Windows & Linux ZIP][desktop] | Extract the ZIP, then run `sh start-linux.sh` in the extracted folder. [Linux setup](docs/PORTABLE.md#linux) |
+| [Mac](docs/MAC.md) | macOS 14+, Apple silicon or Intel, Python 3.9+, Xcode or Command Line Tools with a macOS 14+ SDK | Run `bash build.sh`, then open `build/Local AI Mac.app`. |
+| [Windows](docs/PORTABLE.md#windows) | Python 3.10+ with SQLite, desktop browser | Open **Start Windows.cmd**. |
+| [Linux](docs/PORTABLE.md#linux) | Python 3.10+ with SQLite, desktop browser | Run `sh start-linux.sh`. |
 
-**You need Python, Ollama and a local chat model.** The app does not download weights. Windows and Linux share one package that opens a tab in your browser and connects to Ollama on your machine. Keep Ollama running on those systems. The Mac app starts a separate local service.
+For a first look, open **Help** or type `/help`. To chat, install Ollama and a local chat model separately. Start with a small model and 8K context. The Mac app starts its own service. On Windows and Linux, keep Ollama running, enter the terminal’s one-time code in the local tab within three minutes and keep the terminal open.
 
-**Preview status** — The Mac build has a verified ad hoc signature and has not been notarized by Apple. The Windows and Linux launchers are experimental. Interactive workflows, model compatibility and performance still need testing on each platform. [Release files and checksums][release]
+**Preview status** — This is the public 1.8 Preview 3 source. The Mac build uses a local ad hoc signature and has no Apple notarization. Windows and Linux support is experimental. Live model performance and platform launches still need testing.
+
+[Packaging notes](docs/RELEASE-1.8-preview.3.md) list the planned files for `v1.8.0-preview.3` as `Local-AI-Mac-1.8-preview.3.zip` and `Local-AI-Desk-Windows-Linux-1.8-preview.3.zip`. These are package names only. Use the source ZIP above.
 
 ## Start with a task
 
@@ -56,15 +70,12 @@ Ask two models the same question, check the passages behind an answer and keep t
 
 The Mac window and document reader are written in Objective-C. The Windows and Linux launcher uses the Python standard library and SQLite. Both editions share the same HTML, CSS and JavaScript for chat, projects, agents and the searchable workflow guide.
 
+- [How the app uses documents](docs/ARCHITECTURE.md) · [Designing a safe recovery test](docs/ARCHITECTURE.md#design-exercise-for-contributors) · [Run the checks](docs/ARCHITECTURE.md#reproduce-the-checks)
 - [Mac build and engine notes](docs/MAC.md#build-from-source)
 - [Windows and Linux setup, storage and troubleshooting](docs/PORTABLE.md)
 - [Shared interface and Mac source](src/) · [Portable service and browser integration](portable/)
 
 If reporting a problem, include the platform, app version and a small fictional example. Keep private prompts, documents, screenshots and launcher links out of public issues.
-
-[mac]: https://github.com/NewWorldSolution/local-ai-mac/releases/download/v1.8.0-preview.3/Local-AI-Mac-1.8-preview.3.zip
-[desktop]: https://github.com/NewWorldSolution/local-ai-mac/releases/download/v1.8.0-preview.3/Local-AI-Desk-Windows-Linux-1.8-preview.3.zip
-[release]: https://github.com/NewWorldSolution/local-ai-mac/releases/tag/v1.8.0-preview.3
 
 ## License
 
